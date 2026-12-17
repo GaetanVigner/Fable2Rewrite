@@ -35,6 +35,16 @@ Not measured yet.
 
 <!-- title_readme:progress end -->
 <!-- progress:begin -->
+[![Fable II: rewrite progress](docs/progress/progress.svg)](docs/progress/PROGRESS.md)
+
+| | Where it stands |
+|---|---|
+| **System calls** | 254 of 254 on `any360::sys` |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features |
+| **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
+| **Game code** | 0 of 60,355 functions rewritten in C++ (0%) |
+
+Updated 2026-12-18, built and tested with Any360 0.1.880 (4f455c15). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 <!-- title_readme:stages begin 10839a12 -->

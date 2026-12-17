@@ -9,3 +9,7 @@ game_root = "game"
 file_path = "game/default.xex"
 out_directory_path = "generated/default"
 includes = ["config/overrides.toml", "config/discovered-functions.toml"]
+# The XDK C runtime's setjmp and longjmp: calls to them become the host's (Lua's error handling, luaD_throw at
+# 0x82BCCB88, longjmps out of every script error; without this the longjmp returns and the game exits).
+setjmp_address = 0x83000200
+longjmp_address = 0x82CA9260

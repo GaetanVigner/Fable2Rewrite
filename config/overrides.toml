@@ -1,0 +1,23 @@
+# Manual analysis fixes for Fable II (default.xex).
+
+[functions]
+# Branch targets the analyzer does not reach.
+0x82C000F8 = {}
+0x82C00108 = {}
+0x82C00118 = {}
+0x82C14D58 = {}
+0x82CD7948 = {}
+0x82E7E4F8 = {}
+0x82F279D8 = {}
+0x82C00110 = {}
+0x82C00120 = {}
+0x82C0B680 = {}
+0x82C000F0 = {}
+0x82C00100 = {}
+0x82C00128 = {}
+0x82C0B640 = {}
+0x82C0B648 = {}
+0x82C0B660 = {}
+0x82C0B678 = {}
+0x82C0B688 = {}
+0x82C0B690 = {}

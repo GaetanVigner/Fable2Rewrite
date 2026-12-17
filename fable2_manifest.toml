@@ -1,0 +1,11 @@
+# Fable II (USA/Europe disc Rev 2, default.xex), recompiled with ReXGlue v0.10.0 (codegen.ps1).
+
+[project]
+name = "fable2"
+sdk_version = "0.10.0"
+game_root = "game"
+
+[entrypoint]
+file_path = "game/default.xex"
+out_directory_path = "generated/default"
+includes = ["config/overrides.toml", "config/discovered-functions.toml"]

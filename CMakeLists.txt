@@ -16,7 +16,6 @@ set(FABLE2_SOURCES
     src/any360_graphics.cpp
     src/any360_system.cpp
     src/input_lock.cpp
-    src/xdk_natives.cpp
 )
 
 if(WIN32)
@@ -33,8 +32,8 @@ rexglue_setup_target(fable2)
 set(FABLE2_ANY360_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Any360" CACHE PATH "Any360 checkout")
 add_subdirectory("${FABLE2_ANY360_DIR}/layer/sys" any360 EXCLUDE_FROM_ALL)
 target_link_libraries(fable2 PRIVATE any360_host_rexglue)
-# The C runtime functions Any360 has natives for, bound at build time (Any360 0.1.904 on). Fable II has no fibers,
-# so no any360_bind_xapi_fibers.
+# The C runtime functions Any360 has natives for, memcpy 82CA2C60 among them (Any360 0.1.914 on), bound at build
+# time. Fable II has no fibers, so no any360_bind_xapi_fibers.
 any360_bind_xdk_crt(fable2 "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
 
 # -DFABLE2_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap

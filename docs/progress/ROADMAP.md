@@ -10,8 +10,8 @@ All 254 imports run on `any360::sys` (all eight groups, by default (`--any360_sy
 
 The title draws through `any360::gfx`: by default (`--any360_gpu=false` for ReXGlue's GPU).
 
-- the resolve from host format 64 to format 6 (the boot logo videos' frames): not drawn yet, the logos are black
-- presents stop at the end of the boot logos: the title's D3D waits on a fence the command processor never retires
+- the resolve from host format 37 to format 3 (in game, 128x128 down to 32x32 targets): up to 8 draws a frame not drawn
+- a band of vertical streaks over the bottom of the in-game frame
 
 GPU features `any360::gfx` does not handle yet (0 of 285; none stops this title today, each is one a title may need):
 
@@ -47,8 +47,8 @@ Order of work: symbol recovery and library recognition first (they shrink this l
 
 ## 6. This title
 
-- the title screen and the opening on the Any360 GPU once the fence stall is fixed
+- the opening played through (Bowerstone Old Town), then playable
 
 ## Known problems
 
-- with the Any360 GPU the boot stops after the logo videos; with --any360_gpu=false it reaches the title screen (attract video)
+- on Any360 0.1.898: title screen, main menu, New Game, character choice, the loading screen, the intro video and Bowerstone Old Town in game (about 2,700 draws a frame) at 30 FPS; the bottom of the in-game frame shows vertical streaks

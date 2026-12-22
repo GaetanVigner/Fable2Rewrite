@@ -40,13 +40,18 @@ class Fable2App : public rex::ReXApp {
     any360::host::rexglue::StopSystemFromSettings();
   }
 
+  // The entry executable under the name the game folder holds it by (DEFAULT.XEX on a disc copy).
+  void OnLoadXexImage(std::string& xex_image) override {
+    any360::host::rexglue::UseEntryXexName(game_data_root(), xex_image);
+  }
+
   // Without --game_data_root: a game folder next to the executable, else the repository's (out/build/fable2.exe).
   void OnConfigurePaths(rex::PathConfig& paths) override {
     if (!paths.game_data_root.empty()) return;
     const std::filesystem::path exe_dir = ExecutableDirectory();
     for (const std::filesystem::path& dir : {exe_dir / "game", exe_dir / ".." / ".." / "game"}) {
       std::error_code error;
-      if (std::filesystem::exists(dir / "default.xex", error)) {
+      if (any360::host::rexglue::HoldsEntryXex(dir)) {
         paths.game_data_root = std::filesystem::weakly_canonical(dir, error);
         return;
       }

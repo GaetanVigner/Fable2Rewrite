@@ -19,10 +19,9 @@ ANY360_XDK_BIND(82B93150, D3dBufferAppend)
 ANY360_XDK_BIND(82B90FC0, D3dState<::any360::host::rexglue::xdk::d3d_state::ViewportEnable>)
 
 // The C runtime functions tools/xdk_crt.py does not find by signature here (any360_xdk_verify in game: 0 different;
-// any360_xdk_bench walking in Bowerstone: strrchr 2.5x, wcsncpy 4.7x, wcscmp 1.5x, mbtowc 1.0x). strchr 82CA3980 is
-// left to its own code: 37 ns a call against the host routine's 63 over 21,000 calls.
+// any360_xdk_bench walking in Bowerstone: strrchr 2.3x, wcsncpy 4.9x, wcscmp 1.4x). strchr 82CA3980 and mbtowc 82CB81C8
+// run their own code.
 ANY360_XDK_BIND(82CA70C0, CrtStrrchr)
 ANY360_XDK_BIND(82CA99C8, CrtStrncat)
 ANY360_XDK_BIND(82CA9A18, CrtWcscmp)
 ANY360_XDK_BIND(82CAAAC8, CrtWcsncpy)
-ANY360_XDK_BIND(82CB81C8, CrtMbtowc)

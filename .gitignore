@@ -2,6 +2,7 @@
 /game
 /generated/default/
 /out/
+/decomp/raw/
 /tools/rexglue/
 codegen.log
 build*.log

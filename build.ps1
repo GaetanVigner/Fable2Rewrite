@@ -1,7 +1,7 @@
 # Builds fable2.exe (Release) into out\build with Visual Studio's Clang, against the ReXGlue SDK install given by -Sdk
 # and the Any360 checkout given by -Any360.
 param(
-    [string]$Sdk = 'F:\Crackdown\crackdown-xbox360-recompiled\tools\rexglue\win-amd64',
+    [string]$Sdk = 'F:\Any360\rexglue-sdk\win-amd64',
     [string]$Config = 'Release',
     [string]$BuildDir = 'out\build',
     [string]$Any360 = 'F:\Any360\any360',

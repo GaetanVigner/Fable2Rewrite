@@ -17,11 +17,11 @@ ANY360_XDK_BIND(82B93150, D3dBufferAppend)
 // SetRenderState_ViewportEnable: PA_CL_VTE_CNTL at 10572, the clip disable in the word at 10564, the state's dirty bits
 // 0x20 and 0x80 (read in sub_82B90FC0's own code; the layout pairs the same two fields).
 ANY360_XDK_BIND(82B90FC0, D3dState<::any360::host::rexglue::xdk::d3d_state::ViewportEnable>)
-// Unbound until Any360 builds the fused vmaddfp form this code now has. XAudio's mix (xdk::XAudioMix): lock 0x83337070, XMemSet sub_822BA2F8 steps by the global 0x832EFE8C; vmaddfp fused
+// XAudio's mix (xdk::XAudioMix): lock 0x83337070, XMemSet sub_822BA2F8 steps by the global 0x832EFE8C; vmaddfp fused
 // (tools/xaudio_bindings.py fable2). The mix ramp sub_82CD8E38 has another form than the native ramp's: its own code.
-// ANY360_XDK_BIND_XAUDIO_MIX(82CD8F58, 0x83337070, 0x832EFE8C, kFused)
+ANY360_XDK_BIND_XAUDIO_MIX(82CD8F58, 0x83337070, 0x832EFE8C, kFused)
 // XAudio's I3DL2 reverb (xdk::XAudioI3dl2Reverb), build A; vmaddfp fused.
-// ANY360_XDK_BIND_XAUDIO_I3DL2(82CD6010, kA, kFused)
+ANY360_XDK_BIND_XAUDIO_I3DL2(82CD6010, kA, kFused)
 
 // The C runtime functions tools/xdk_crt.py does not find by signature here (any360_xdk_verify in game: 0 different;
 // any360_xdk_bench walking in Bowerstone: strrchr 2.3x, wcsncpy 4.9x, wcscmp 1.4x). mbtowc 82CB81C8 runs its own code.
@@ -48,12 +48,16 @@ ANY360_XDK_BIND_WITH(82CA62E0, CrtParseNative, &kParse_82CA62E0)   // strtol 1.6
 // XAPI
 ANY360_XDK_BIND(82CC1C70, XapiGetLastError)          // 1.17-1.20x
 ANY360_XDK_BIND(82CC1C20, XapiSetLastError)          // 1.18-1.21x
-// D3D setters that read no field the layout lacks or maps wrongly (SetIndices, the blend setters, PrimitiveResetIndex and
-// HiZControlByte1 wait for Fable II layout fix)
+// D3D (the fields they read: src/d3d_layout.h)
 ANY360_XDK_BIND(8226B018, D3dState<::any360::host::rexglue::xdk::d3d_state::ZWriteEnable>)         // 1.3x
 ANY360_XDK_BIND(821FABA0, D3dState<::any360::host::rexglue::xdk::d3d_state::ResourceType>)         // 1.2-1.3x
 ANY360_XDK_BIND(821FAFF8, D3dState<::any360::host::rexglue::xdk::d3d_state::FormatBlock>)          // 1.5x
 ANY360_XDK_BIND(821FAA08, D3dState<::any360::host::rexglue::xdk::d3d_state::TextureDimensions>)    // 1.23-1.25x
+ANY360_XDK_BIND(821DC600, D3dState<::any360::host::rexglue::xdk::d3d_state::BlendEnable>)          // 2.2x
+ANY360_XDK_BIND(82B908D0, D3dState<::any360::host::rexglue::xdk::d3d_state::SeparateAlphaBlend>)   // 1.9-2.1x
+ANY360_XDK_BIND(822225C8, D3dState<::any360::host::rexglue::xdk::d3d_state::SetIndices>)           // 1.17-1.30x
+ANY360_XDK_BIND(82B91278, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kPrimitiveResetIndex>>)  // 1.4x
+ANY360_XDK_BIND(822C0948, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kHiZControlByte1>>)     // 1.2-1.3x
 ANY360_XDK_BIND(821BFFF0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kZFunc>>)               // 1.5x
 ANY360_XDK_BIND(82B90B18, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kTwoSidedStencilMode>>) // 1.5-1.6x
 ANY360_XDK_BIND(822A5F40, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kStencilFunc>>)         // 1.2x

@@ -18,10 +18,16 @@ ANY360_XDK_BIND(82B93150, D3dBufferAppend)
 // 0x20 and 0x80 (read in sub_82B90FC0's own code; the layout pairs the same two fields).
 ANY360_XDK_BIND(82B90FC0, D3dState<::any360::host::rexglue::xdk::d3d_state::ViewportEnable>)
 // XAudio's mix (xdk::XAudioMix): lock 0x83337070, XMemSet sub_822BA2F8 steps by the global 0x832EFE8C; vmaddfp fused
-// (tools/xaudio_bindings.py fable2). The mix ramp sub_82CD8E38 has another form than the native ramp's: its own code.
+// (tools/xaudio_bindings.py fable2).
 ANY360_XDK_BIND_XAUDIO_MIX(82CD8F58, 0x83337070, 0x832EFE8C, kFused)
+// XAudio's mix ramp (xdk::XAudioMixRamp), the mix's callee: form B.
+ANY360_XDK_BIND_XAUDIO_MIX_RAMP(82CD8E38, kB, kFused)
 // XAudio's I3DL2 reverb (xdk::XAudioI3dl2Reverb), build A; vmaddfp fused.
 ANY360_XDK_BIND_XAUDIO_I3DL2(82CD6010, kA, kFused)
+// XAudio's process of an I3DL2 effect (xdk::XAudioI3dl2Process): the mix's lock, then the reverb bound above.
+ANY360_XDK_BIND_XAUDIO_I3DL2_PROCESS(82CD7788, 0x83337070, 82CD6010)
+// XAudio's submit of its XMA contexts (xdk::XAudioXmaSubmit), no stack slots.
+ANY360_XDK_BIND_XAUDIO_XMA_SUBMIT(82CD42B8, kNone)
 
 // The C runtime functions tools/xdk_crt.py does not find by signature here (any360_xdk_verify in game: 0 different;
 // any360_xdk_bench walking in Bowerstone: strrchr 2.3x, wcsncpy 4.9x, wcscmp 1.4x). mbtowc 82CB81C8 runs its own code.

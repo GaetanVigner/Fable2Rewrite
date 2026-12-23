@@ -24,8 +24,11 @@ sub_8220BDD8 is rewritten natively from the decomp: an entry {word, query, objec
 word's top bit is set; otherwise GetData(query, &result, 16, 0) until S_OK, then bits 19-25 of the word get
 passed * 100 / total (result +4 and +12) when total is not 0, and the answer is result +0 != 0. GetData stays the
 called function (sub_8220BE78), so the libs-handler's D3D query native binds under it without a second symbol.
-The game's loop retries at once; --fable2_query_wait 1 (yield) and 2 (sleep on the GPU's progress, at most 1 ms)
-are the variants to A/B, with --fable2_wait_stats for results a second, tries not ready and time waited.
+The game's loop retries at once (--fable2_query_wait=0); 1 yields, 2 sleeps on the GPU's progress (at most 1 ms), and
+--fable2_wait_stats reports results a second, tries not ready and time waited. 2 is the default since the A/Bs of
+2026-12-23 (docs/perf/README.md, Any360 0.1.1116): on 4 cores the three are the same (48 FPS, all z under 1); on 2 cores
+(Radeon) the spin held 54% of the processor time, and 2 took the process from 138% to 95% of a core and the 1% low from
+8.6 to 10.4 FPS (z -10.0).
 
 ## Game loop idle (src/frame_waits.cpp)
 

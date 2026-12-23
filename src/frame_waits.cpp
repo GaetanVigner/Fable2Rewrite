@@ -26,8 +26,8 @@
 
 #include "any360/host/rexglue.h"
 
-REXCVAR_DEFINE_INT32(fable2_query_wait, 0, "Fable II",
-                     "Occlusion result wait: 0 spins (the game's own), 1 yields, 2 sleeps on the GPU's progress");
+REXCVAR_DEFINE_INT32(fable2_query_wait, 2, "Fable II",
+                     "Occlusion result wait: 0 spins (the game's own), 1 yields, 2 (default) sleeps on the GPU's progress");
 REXCVAR_DEFINE_INT32(fable2_tick_sleep_us, 0, "Fable II",
                      "Game loop between two ticks: 0 yields (the game's own), N sleeps N microseconds");
 REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",

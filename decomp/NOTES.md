@@ -32,3 +32,20 @@ are the variants to A/B, with --fable2_wait_stats for results a second, tries no
 sub_82276C30 (the fixed-step game loop) calls sub_82CBD098 (NtYieldExecution) at 0x82277208 while no tick is due.
 --fable2_tick_sleep_us sleeps that many microseconds there instead (high-resolution waitable timer on Windows);
 other callers of sub_82CBD098 keep its own code.
+
+## Next hot functions of the Bowerstone profile (raw/batch-8219EC50-82B8C1C8.c)
+
+Most of what sits in the game's address range is library code that the inventory's ranges miss. It goes to Any360:
+- Lua 5.1.2 core, outside titles/fable2/modules.json's Lua range (0x82A1E620-0x82A38E58):
+  - luaV_execute sub_822DE008 (recursive, 4.5 KB);
+  - luaH_getstr-like sub_82228570 (walks a string's hash chain, tag 4);
+  - luaH_get sub_822285D8 (tags 3/4, nil object 0x82099760);
+  - luaV_gettable sub_822286D0 (the 100-step __index loop, "loop in gettable");
+  - luaV_settable sub_82228830.
+- C runtime (CRT): atan2 sub_8219EC50, sin/cos sub_82239F68, tan sub_82293CD0 (polynomials on tables at 0x832EEAxx).
+- XAPI: QueryPerformanceCounter sub_8221EB58 (mftb; 5 s own across its calls).
+- D3D: SetTexture inlined at sub_821B7020 (fetch constants at device + (stage + 0x30) * 0x18, dirty mask +0x18).
+Fable's own code among the hot functions:
+- the bit-stream decoder at 0x82B8xxxx: sub_82B8D010, sub_82B8C1C8 (its caller), sub_82B8BA00/BA70/BC08;
+- sub_822AA628: clears 4 KB and has VMX128 code that Ghidra cannot read;
+- the game loop sub_82276C30 and the occlusion wait sub_8220BDD8.

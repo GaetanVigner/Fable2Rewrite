@@ -51,6 +51,7 @@ set(FABLE2_SOURCES
     src/any360_system.cpp
     src/input_lock.cpp
     src/xdk_natives.cpp
+    src/frame_waits.cpp
 )
 
 if(WIN32)

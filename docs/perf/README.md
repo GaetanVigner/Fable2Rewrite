@@ -32,22 +32,25 @@ Files: `2026-12-23-query-wait-frame_lows.txt` (tools/frame_lows.py), `-runs.txt`
 
 Same build (5ea81b6 on Any360 0.1.1116), route and series, with a fourth variant `--any360_xdk_natives=false`. The mask
 held in every launch. 5 of the 20 launches stayed on the main menu (the scripted A missed) and have no period in play:
-run3 defaults, run3 natives off, run4 and run5 qw=1, run2 qw=2. The table counts the others (4, 4, 3, 4).
+run3 defaults, run3 natives off, run4 and run5 qw=1, run2 qw=2. 4 more are copies of the launch before them: when two
+variants shared a build folder, the previous log was still held and the series script copied it again (natives off
+runs 2 and 4, qw=1 run 1, qw=2 run 3; fixed in the script since, found by md5). The table counts the launches left:
+4, 3, 2 and 3 (`-runs-dedup.txt`).
 
 | | defaults (0, spin) | natives off | 1 (yield) | 2 (WaitGpuProgress) |
 |---|---|---|---|---|
-| steady FPS, mean (median) | 10.6 (10.5) | 10.6 (10.5) | 10.9 (10.8) | 10.9 (10.8) |
-| 10% low | 9.7 | 9.6 | 10.4 | 10.7 |
-| 1% low | 8.6 | 8.6 | 9.7 | 10.4 |
-| CPU, % of a core | 138 | 140 | 139 | 95 |
-| GPU % | 78 | 78 | 80 | 80 |
-| private memory | 2756 MB | 2745 MB | 2746 MB | 2746 MB |
+| steady FPS, mean (median) | 10.6 (10.5) | 10.6 (10.4) | 11.1 (10.9) | 10.9 (10.8) |
+| 10% low | 9.7 | 9.6 | 10.8 | 10.6 |
+| 1% low | 8.6 | 8.6 | 10.2 | 10.4 |
+| CPU, % of a core | 138 | 142 | 137 | 81 |
+| GPU % | 78 | 78 | 80 | 79 |
+| private memory | 2756 MB | 2742 MB | 2751 MB | 2744 MB |
 
-Rank test against defaults: natives off, every z under 2 (CPU z -1.79). qw=1: FPS z -2.40, 10% low z -4.84, 1% low
-z -5.21. qw=2: FPS z -2.98, 10% low z -8.48, 1% low z -10.04, CPU z +8.11.
+Rank test against defaults: natives off, FPS and lows every z under 1, CPU z -2.94 (the natives save a little).
+qw=1: FPS z -3.80, 10% low z -7.46, 1% low z -7.29. qw=2: FPS z -2.32, 10% low z -7.66, 1% low z -9.39, CPU z +9.58.
 
 On 2 cores the spin in the query wait is the largest cost: sub_8220BE78 holds 32.8 s of the 60.8 s of processor time
 in the defaults profile. With 2 it leaves the profile and the process uses 0.56 cores instead of 1.01. The GPU is at
 78-80%: on this machine the frame is GPU bound at about 11 FPS.
 
-Files: `2026-12-23-lotR-frame_lows.txt`, `-runs.txt`, `-profile-*.txt`, `-logs.tar.xz`.
+Files: `2026-12-23-lotR-frame_lows-dedup.txt` and `-runs-dedup.txt` (the counts above; `-frame_lows.txt` and `-runs.txt` are the first reading, copies included), `-profile-*.txt`, `-logs.tar.xz`.

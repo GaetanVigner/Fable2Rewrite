@@ -27,8 +27,9 @@ called function (sub_8220BE78), so the libs-handler's D3D query native binds und
 The game's loop retries at once (--fable2_query_wait=0); 1 yields, 2 sleeps on the GPU's progress (at most 1 ms), and
 --fable2_wait_stats reports results a second, tries not ready and time waited. 2 is the default since the A/Bs of
 2026-12-23 (docs/perf/README.md, Any360 0.1.1116): on 4 cores the three are the same (48 FPS, all z under 1); on 2 cores
-(Radeon) the spin held 54% of the processor time, and 2 took the process from 138% to 95% of a core and the 1% low from
-8.6 to 10.4 FPS (z -10.0).
+(Radeon) the spin held 54% of the processor time, and 2 took the process from 138% to 81% of a core and the 1% low from
+8.6 to 10.4 FPS (z -9.4, without the series' duplicated logs). On Any360 0.1.1143 the same holds: 2 against 0, CPU
+77% against 155%, 1% low 12.2 against 9.6 FPS.
 
 ## Game loop idle (src/frame_waits.cpp)
 

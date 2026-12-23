@@ -124,3 +124,22 @@ Launch means: FPS z +0.52, 10% low z +0.94, 1% low z +1.15, CPU z -0.52: the sam
 low worse. The decoders run on their own thread, at most about 4% of a core in play. Verify (one launch, 360 s):
 8292 calls, 0 different; the native declines 0.3-0.6% of the DXT1 images, mostly while loading.
 Files: `2026-12-23-f17-*`.
+
+## 2026-12-24: verify on Any360 0.1.1204 (noise shaping, id search, HDR histogram)
+
+One untimed launch on lot G, 300 s, the route, `--any360_xdk_verify=true --fable2_hdr_histogram_verify=true
+--fable2_id_search_verify=true`:
+
+| | calls | verified | different |
+|---|---|---|---|
+| LionheadNoiseShapeBlock (82C60180) | 35615 | 35615 | 0 |
+| LionheadHuffmanDxt1Image | 1547 | 1537 | 0 (10 declined) |
+| LionheadHuffmanAlphaImage | 4158 | 4157 | 0 (1 declined) |
+| id search (82284448, src/id_search.cpp) | 22820702 | 22820702 | 0 |
+| HDR histogram (822AA628, src/hdr_histogram.cpp) | 5701 | 5701 | 1 |
+
+The id search is on by default. The histogram's one difference (bin 0: 361 against 341) came from a verify that ran
+the native, then the game's code, on a surface the GPU writes; it stays off until the verify that runs the game's
+code before and after the native gives 0. Its time: 0.055 ms a call native against 0.297 ms. A diagnostic profile
+on the same build (60 s from 200 s): 1.51 cores against 1.68 on 0.1.1143; Lionhead's audio filter 1.8 s against
+10.2 s; the largest now are the driver (8.7 s) and `VulkanRenderer::Draw` (6.4 s).

@@ -51,5 +51,7 @@ Most of what sits in the game's address range is library code that the inventory
 - D3D: SetTexture inlined at sub_821B7020 (fetch constants at device + (stage + 0x30) * 0x18, dirty mask +0x18).
 Fable's own code among the hot functions:
 - the bit-stream decoder at 0x82B8xxxx: sub_82B8D010, sub_82B8C1C8 (its caller), sub_82B8BA00/BA70/BC08;
-- sub_822AA628: clears 4 KB and has VMX128 code that Ghidra cannot read;
+- sub_822AA628: the HDR luminance histogram (src/hdr_histogram.cpp), 1024 bins of a locked surface, then the shares,
+  the cumulative shares and the luminances of three fractions; native behind --fable2_hdr_histogram, off until verified;
+- sub_82284448: the search of an object's 8-byte entries by id (src/id_search.cpp), native by default;
 - the game loop sub_82276C30 and the occlusion wait sub_8220BDD8.

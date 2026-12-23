@@ -96,3 +96,9 @@ over the input clock's 50 ms a frame, so each covered a slightly different stret
 qw=2 against qw=0 on 0.1.1143 (indicative, 2 launches of qw=0, 3 lost to the copied logs): lows z +1.94, CPU z -1.94.
 
 Files: `2026-12-23-1143-lot{G,R}-*` (frame_lows, runs, profiles, logs).
+
+The whole machine (16 processors, mask 0xFFFF, RTX 5070 Ti), 0.1.1143, 3 launches, nothing else running: steady FPS
+112.7 (median 112.8), 10% low 98.7, 1% low 58.3; dip 1% low 41.6, slowest frame 31.0 ms; CPU 219% of a core (14% of
+the machine), GPU 53%, private memory 2846 MB. Against lot G's 4 processors: about +10% FPS, the 1% low no better.
+The process uses 2.2 cores and the GPU half: a serial path (game and render threads) sets the frame, not the
+processor count or the GPU. Files: `2026-12-23-1143-full-*`.

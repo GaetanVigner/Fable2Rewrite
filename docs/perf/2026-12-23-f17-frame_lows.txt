@@ -1,0 +1,20 @@
+@build-1160 --any360_xdk_skip=LionheadHuffmanDxt1Image,LionheadHuffmanAlphaImage: 5 launches
+  run1-_build_1160___any360_xdk_skip=LionheadHu.log: dip 1% low 45 FPS, slowest 36.1 ms, 18 over 16.7 ms, texture loading up to 0.08 ms a frame; steady FPS 74-152
+  run2-_build_1160___any360_xdk_skip=LionheadHu.log: dip 1% low 46 FPS, slowest 23.9 ms, 11 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 77-151
+  run3-_build_1160___any360_xdk_skip=LionheadHu.log: dip 1% low 49 FPS, slowest 21.8 ms, 14 over 16.7 ms, texture loading up to 0.08 ms a frame; steady FPS 77-152
+  run4-_build_1160___any360_xdk_skip=LionheadHu.log: dip 1% low 46 FPS, slowest 36.8 ms, 12 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 75-153
+  run5-_build_1160___any360_xdk_skip=LionheadHu.log: dip 1% low 44 FPS, slowest 36.5 ms, 18 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 72-152
+  steady (86 periods): FPS mean 104.4 (median 100.6, min 72.4), 10% low mean 88.2 (median 78.8, min 65.3), 1% low mean 58.8 (median 54.3, min 45.8); process private memory mean 2815 MB, max 2887 MB
+  usage: CPU% of a core mean 211 (median 211) [4 processors allowed, mask 0xF00]; CPU% of the allowed mean 53 (median 53); GPU% mean 49 (median 48); FPS per CPU% mean 0.49 (median 0.46); FPS per GPU% mean 2.09 (median 2.07)
+  dips (5): 1% low mean 46.1, slowest frame mean 31.0 ms, over 16.7 ms mean 14.6, texture loading mean 0.07 ms a frame
+@build-1160 --any360_xdk_skip=none: 5 launches
+  run2-_build_1160___any360_xdk_skip=none.log: dip 1% low 47 FPS, slowest 23.2 ms, 13 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 75-154
+  run3-_build_1160___any360_xdk_skip=none.log: dip 1% low 43 FPS, slowest 27.4 ms, 12 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 75-159
+  run4-_build_1160___any360_xdk_skip=none.log: dip 1% low 46 FPS, slowest 31.2 ms, 14 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 74-151
+  run5-_build_1160___any360_xdk_skip=none.log: dip 1% low 44 FPS, slowest 25.1 ms, 14 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 76-154
+  run6-_build_1160___any360_xdk_skip=none.log: dip 1% low 45 FPS, slowest 28.1 ms, 13 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 73-144
+  steady (90 periods): FPS mean 106.1 (median 99.3, min 72.7), 10% low mean 90.7 (median 82.3, min 66.9), 1% low mean 59.6 (median 55.0, min 45.0); process private memory mean 2802 MB, max 2862 MB
+  usage: CPU% of a core mean 209 (median 210) [4 processors allowed, mask 0xF00]; CPU% of the allowed mean 52 (median 52); GPU% mean 50 (median 48); FPS per CPU% mean 0.50 (median 0.47); FPS per GPU% mean 2.11 (median 2.09)
+  dips (5): 1% low mean 45.1, slowest frame mean 27.0 ms, over 16.7 ms mean 13.2, texture loading mean 0.07 ms a frame
+@build-1160 --any360_xdk_skip=LionheadHuffmanDxt1Image,LionheadHuffmanAlphaImage against @build-1160 --any360_xdk_skip=none: steady fps z -0.59, p10 z -1.33, p1 z -0.37; dips 1% low z +0.84, slowest z +0.73
+@build-1160 --any360_xdk_skip=LionheadHuffmanDxt1Image,LionheadHuffmanAlphaImage against @build-1160 --any360_xdk_skip=none: usage cpu z +0.73, gpu z -0.95, fps_per_cpu z -1.00, fps_per_gpu z -0.47

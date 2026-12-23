@@ -102,3 +102,25 @@ The whole machine (16 processors, mask 0xFFFF, RTX 5070 Ti), 0.1.1143, 3 launche
 the machine), GPU 53%, private memory 2846 MB. Against lot G's 4 processors: about +10% FPS, the 1% low no better.
 The process uses 2.2 cores and the GPU half: a serial path (game and render threads) sets the frame, not the
 processor count or the GPU. Files: `2026-12-23-1143-full-*`.
+
+## 2026-12-23: Lionhead's Huffman texture decoders in native code (F17, Any360 0.1.1160)
+
+Build 97849be on Any360 0.1.1160, lot G, the same route, 5 launches each, alternating: the decoders bound
+(`--any360_xdk_skip=none`, so both arms take the same route for the other bound functions) against
+`--any360_xdk_skip=LionheadHuffmanDxt1Image,LionheadHuffmanAlphaImage`. The first launch with the decoders overlapped
+another session's disk test while loading (it reached play 4.7 s late) and is replaced by a sixth.
+
+| | decoders native | the game's own |
+|---|---|---|
+| steady FPS, mean (median) | 106.1 (99.3) | 104.4 (100.6) |
+| 10% low | 90.7 | 88.2 |
+| 1% low | 59.6 | 58.8 |
+| dip 1% low, slowest frame | 45.1 FPS, 27.0 ms | 46.1 FPS, 31.0 ms |
+| CPU, % of a core | 209 | 211 |
+| GPU % | 50 | 49 |
+| private memory | 2802 MB | 2815 MB |
+
+Launch means: FPS z +0.52, 10% low z +0.94, 1% low z +1.15, CPU z -0.52: the same within the launches' spread, no
+low worse. The decoders run on their own thread, at most about 4% of a core in play. Verify (one launch, 360 s):
+8292 calls, 0 different; the native declines 0.3-0.6% of the DXT1 images, mostly while loading.
+Files: `2026-12-23-f17-*`.

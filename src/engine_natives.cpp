@@ -1,0 +1,8 @@
+// Fable II's bindings to Any360's engine natives (layer/engines): Lionhead's Huffman texture decoders.
+#include "any360/host/engine_natives.h"
+
+constexpr any360::host::rexglue::engines::LionheadHuffmanBuild kHuffman{
+    {0x83491BCC, 0x834BEA44, 0x83491F10, 0x83491E10, 0x83491F70, 0x834BE188, 0x83316898, 0x833162E0},
+    {0x82B8E744, 0x82B8E94C, 0x82B8E988, 0x82B8EAE0}, 308, 0x3D8};
+ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1(82B8C1C8, kHuffman)
+ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA(82B8D010, kHuffman)

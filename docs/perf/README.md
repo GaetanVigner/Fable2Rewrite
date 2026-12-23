@@ -27,3 +27,27 @@ against 44.7 s for all title code.
 
 Files: `2026-12-23-query-wait-frame_lows.txt` (tools/frame_lows.py), `-runs.txt`, `-profile-*.txt`,
 `-logs.tar.xz` (every launch's log, the replaced ones under `perturbed/`).
+
+## 2026-12-23: the same on 2 cores (lot R, Radeon, mask 0x5000)
+
+Same build (5ea81b6 on Any360 0.1.1116), route and series, with a fourth variant `--any360_xdk_natives=false`. The mask
+held in every launch. 5 of the 20 launches stayed on the main menu (the scripted A missed) and have no period in play:
+run3 defaults, run3 natives off, run4 and run5 qw=1, run2 qw=2. The table counts the others (4, 4, 3, 4).
+
+| | defaults (0, spin) | natives off | 1 (yield) | 2 (WaitGpuProgress) |
+|---|---|---|---|---|
+| steady FPS, mean (median) | 10.6 (10.5) | 10.6 (10.5) | 10.9 (10.8) | 10.9 (10.8) |
+| 10% low | 9.7 | 9.6 | 10.4 | 10.7 |
+| 1% low | 8.6 | 8.6 | 9.7 | 10.4 |
+| CPU, % of a core | 138 | 140 | 139 | 95 |
+| GPU % | 78 | 78 | 80 | 80 |
+| private memory | 2756 MB | 2745 MB | 2746 MB | 2746 MB |
+
+Rank test against defaults: natives off, every z under 2 (CPU z -1.79). qw=1: FPS z -2.40, 10% low z -4.84, 1% low
+z -5.21. qw=2: FPS z -2.98, 10% low z -8.48, 1% low z -10.04, CPU z +8.11.
+
+On 2 cores the spin in the query wait is the largest cost: sub_8220BE78 holds 32.8 s of the 60.8 s of processor time
+in the defaults profile. With 2 it leaves the profile and the process uses 0.56 cores instead of 1.01. The GPU is at
+78-80%: on this machine the frame is GPU bound at about 11 FPS.
+
+Files: `2026-12-23-lotR-frame_lows.txt`, `-runs.txt`, `-profile-*.txt`, `-logs.tar.xz`.

@@ -1,0 +1,42 @@
+defaults: 5 launches
+  run1-defaults.log: dip 1% low 8 FPS, slowest 129.5 ms, 49 over 16.7 ms, texture loading up to 0.28 ms a frame; steady FPS 10-12
+  run2-defaults.log: dip 1% low 7 FPS, slowest 136.3 ms, 50 over 16.7 ms, texture loading up to 0.33 ms a frame; steady FPS 10-12
+  run3-defaults.log: no period in play
+  run4-defaults.log: dip 1% low 5 FPS, slowest 198.2 ms, 51 over 16.7 ms, texture loading up to 0.31 ms a frame; steady FPS 10-12
+  run5-defaults.log: dip 1% low 7 FPS, slowest 134.4 ms, 51 over 16.7 ms, texture loading up to 0.33 ms a frame; steady FPS 10-12
+  steady (72 periods): FPS mean 10.6 (median 10.5, min 9.7), 10% low mean 9.7 (median 9.6, min 8.6), 1% low mean 8.6 (median 8.6, min 6.8); process private memory mean 2756 MB, max 2802 MB
+  usage: CPU% of a core mean 138 (median 138) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 69 (median 69); GPU% mean 78 (median 79); FPS per CPU% mean 0.08 (median 0.08); FPS per GPU% mean 0.14 (median 0.13)
+  dips (4): 1% low mean 6.8, slowest frame mean 149.6 ms, over 16.7 ms mean 50.2, texture loading mean 0.31 ms a frame
+--any360_xdk_natives=false: 5 launches
+  run1-__any360_xdk_natives=false.log: dip 1% low 7 FPS, slowest 135.1 ms, 49 over 16.7 ms, texture loading up to 0.29 ms a frame; steady FPS 10-12
+  run2-__any360_xdk_natives=false.log: dip 1% low 7 FPS, slowest 136.3 ms, 50 over 16.7 ms, texture loading up to 0.33 ms a frame; steady FPS 10-12
+  run3-__any360_xdk_natives=false.log: no period in play
+  run4-__any360_xdk_natives=false.log: dip 1% low 5 FPS, slowest 198.2 ms, 51 over 16.7 ms, texture loading up to 0.31 ms a frame; steady FPS 10-12
+  run5-__any360_xdk_natives=false.log: dip 1% low 7 FPS, slowest 148.2 ms, 49 over 16.7 ms, texture loading up to 0.30 ms a frame; steady FPS 10-12
+  steady (72 periods): FPS mean 10.6 (median 10.5, min 9.7), 10% low mean 9.6 (median 9.6, min 8.6), 1% low mean 8.6 (median 8.5, min 6.8); process private memory mean 2745 MB, max 2782 MB
+  usage: CPU% of a core mean 140 (median 141) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 70 (median 70); GPU% mean 78 (median 79); FPS per CPU% mean 0.08 (median 0.07); FPS per GPU% mean 0.14 (median 0.13)
+  dips (4): 1% low mean 6.6, slowest frame mean 154.4 ms, over 16.7 ms mean 49.8, texture loading mean 0.31 ms a frame
+--fable2_query_wait=1: 5 launches
+  run1-__fable2_query_wait=1.log: dip 1% low 7 FPS, slowest 135.1 ms, 49 over 16.7 ms, texture loading up to 0.29 ms a frame; steady FPS 10-12
+  run2-__fable2_query_wait=1.log: dip 1% low 8 FPS, slowest 120.6 ms, 51 over 16.7 ms, texture loading up to 0.28 ms a frame; steady FPS 10-13
+  run3-__fable2_query_wait=1.log: dip 1% low 9 FPS, slowest 116.5 ms, 51 over 16.7 ms, texture loading up to 0.28 ms a frame; steady FPS 10-12
+  run4-__fable2_query_wait=1.log: no period in play
+  run5-__fable2_query_wait=1.log: no period in play
+  steady (54 periods): FPS mean 10.9 (median 10.8, min 9.7), 10% low mean 10.4 (median 10.6, min 8.8), 1% low mean 9.7 (median 9.6, min 7.6); process private memory mean 2746 MB, max 2775 MB
+  usage: CPU% of a core mean 139 (median 138) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 69 (median 69); GPU% mean 80 (median 80); FPS per CPU% mean 0.08 (median 0.08); FPS per GPU% mean 0.14 (median 0.13)
+  dips (3): 1% low mean 8.1, slowest frame mean 124.1 ms, over 16.7 ms mean 50.3, texture loading mean 0.28 ms a frame
+--fable2_query_wait=2: 5 launches
+  run1-__fable2_query_wait=2.log: dip 1% low 9 FPS, slowest 122.1 ms, 59 over 16.7 ms, texture loading up to 0.31 ms a frame; steady FPS 10-12
+  run2-__fable2_query_wait=2.log: no period in play
+  run3-__fable2_query_wait=2.log: dip 1% low 9 FPS, slowest 116.5 ms, 51 over 16.7 ms, texture loading up to 0.28 ms a frame; steady FPS 10-12
+  run4-__fable2_query_wait=2.log: dip 1% low 9 FPS, slowest 165.7 ms, 58 over 16.7 ms, texture loading up to 0.28 ms a frame; steady FPS 10-12
+  run5-__fable2_query_wait=2.log: dip 1% low 9 FPS, slowest 117.5 ms, 59 over 16.7 ms, texture loading up to 0.30 ms a frame; steady FPS 10-12
+  steady (72 periods): FPS mean 10.9 (median 10.8, min 10.0), 10% low mean 10.7 (median 10.6, min 9.6), 1% low mean 10.4 (median 10.4, min 9.1); process private memory mean 2746 MB, max 2777 MB
+  usage: CPU% of a core mean 95 (median 83) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 47 (median 41); GPU% mean 80 (median 81); FPS per CPU% mean 0.12 (median 0.13); FPS per GPU% mean 0.14 (median 0.13)
+  dips (4): 1% low mean 8.8, slowest frame mean 130.4 ms, over 16.7 ms mean 56.8, texture loading mean 0.29 ms a frame
+defaults against --any360_xdk_natives=false: steady fps z -0.14, p10 z +0.75, p1 z -0.16; dips 1% low z +0.72, slowest z -0.87
+defaults against --any360_xdk_natives=false: usage cpu z -1.79, gpu z -0.15, fps_per_cpu z +1.52, fps_per_gpu z +0.10
+defaults against --fable2_query_wait=1: steady fps z -2.40, p10 z -4.84, p1 z -5.21; dips 1% low z -1.59, slowest z +1.41
+defaults against --fable2_query_wait=1: usage cpu z -0.17, gpu z -3.39, fps_per_cpu z -1.49, fps_per_gpu z -0.45
+defaults against --fable2_query_wait=2: steady fps z -2.98, p10 z -8.48, p1 z -10.04; dips 1% low z -2.31, slowest z +1.44
+defaults against --fable2_query_wait=2: usage cpu z +8.11, gpu z -3.79, fps_per_cpu z -8.75, fps_per_gpu z -0.56

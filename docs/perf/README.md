@@ -54,3 +54,45 @@ in the defaults profile. With 2 it leaves the profile and the process uses 0.56 
 78-80%: on this machine the frame is GPU bound at about 11 FPS.
 
 Files: `2026-12-23-lotR-frame_lows-dedup.txt` and `-runs-dedup.txt` (the counts above; `-frame_lows.txt` and `-runs.txt` are the first reading, copies included), `-profile-*.txt`, `-logs.tar.xz`.
+
+## 2026-12-23: Any360 0.1.1143 against 0.1.1116, both with fable2_query_wait=2
+
+Build d5a9a92 on Any360 0.1.1143 (G8: the GPU resolves' extents fixed; the shadow map at 12BE2000 stays on the GPU)
+against 5ea81b6 on 0.1.1116 run with `--fable2_query_wait=2`. The route of `route/`, uncapped, 5 launches each,
+alternating, every launch in play and every log unique (md5). z below is the rank test over the launches' means
+(`launch_means.py`); with 5 against 5 the largest it can be is 2.61.
+
+Lot G (4 processors, mask 0xF00, RTX 5070 Ti):
+
+| | 0.1.1143 | 0.1.1116 |
+|---|---|---|
+| steady FPS, mean (median) | 102.1 (97.0) | 47.2 (43.1) |
+| 10% low | 86.3 | 40.3 |
+| 1% low | 64.7 | 34.6 |
+| dip 1% low, slowest frame | 49.3 FPS, 25.2 ms | 23.6 FPS, 47.4 ms |
+| frames over 16.7 ms in the dip period | 18.8 | 162.2 |
+| CPU, % of a core | 213 | 196 |
+| GPU % | 48 | 25 |
+| private memory | 2814 MB | 2820 MB |
+
+Every figure z +2.61 (the launches do not overlap). Profile (60 s from 200 s): `VulkanRenderer::Copy` (15.6 s on
+0.1.1116) and `TiledOffset2D` are gone; the largest now are lhaudio sub_82C62548 8.8 s, driver time booked to
+vkGetInstanceProcAddr 8.4 s, `VulkanRenderer::Draw` 5.6 s. The 70.5 FPS measured on 0.1.1129 had the shadow map
+re-read every frame (3.75 ms) and is replaced by these.
+
+Lot R (2 processors, mask 0x5000, Radeon iGPU):
+
+| | 0.1.1143 | 0.1.1143 qw=0 (2 launches) | 0.1.1116 |
+|---|---|---|---|
+| steady FPS, mean (median) | 13.4 (13.2) | 12.7 (12.4) | 10.9 (10.8) |
+| 10% low | 12.8 | 10.7 | 10.6 |
+| 1% low | 12.2 | 9.6 | 10.2 |
+| CPU, % of a core | 77 | 155 | 82 |
+| GPU % | 93 | 89 | 79 |
+| private memory | 2762 MB | 2754 MB | 2743 MB |
+
+0.1.1143 against 0.1.1116: FPS, lows and GPU z +2.61, CPU z -1.36; about +20%, the iGPU now at 93% (GPU bound). Both run
+over the input clock's 50 ms a frame, so each covered a slightly different stretch of the walk: not an exact figure.
+qw=2 against qw=0 on 0.1.1143 (indicative, 2 launches of qw=0, 3 lost to the copied logs): lows z +1.94, CPU z -1.94.
+
+Files: `2026-12-23-1143-lot{G,R}-*` (frame_lows, runs, profiles, logs).

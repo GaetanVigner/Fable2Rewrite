@@ -1,0 +1,28 @@
+@build-1143: 5 launches
+  run1-_build_1143.log: dip 1% low 10 FPS, slowest 106.0 ms, 59 over 16.7 ms, texture loading up to 0.07 ms a frame; steady FPS 12-15
+  run2-_build_1143.log: dip 1% low 10 FPS, slowest 101.0 ms, 67 over 16.7 ms, texture loading up to 0.05 ms a frame; steady FPS 12-15
+  run3-_build_1143.log: dip 1% low 9 FPS, slowest 111.5 ms, 66 over 16.7 ms, texture loading up to 0.05 ms a frame; steady FPS 12-15
+  run4-_build_1143.log: dip 1% low 10 FPS, slowest 101.4 ms, 66 over 16.7 ms, texture loading up to 0.05 ms a frame; steady FPS 12-15
+  run5-_build_1143.log: dip 1% low 11 FPS, slowest 101.2 ms, 64 over 16.7 ms, texture loading up to 0.08 ms a frame; steady FPS 12-15
+  steady (90 periods): FPS mean 13.4 (median 13.2, min 12.0), 10% low mean 12.8 (median 12.6, min 11.2), 1% low mean 12.2 (median 12.0, min 10.6); process private memory mean 2762 MB, max 2842 MB
+  usage: CPU% of a core mean 77 (median 77) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 38 (median 38); GPU% mean 93 (median 94); FPS per CPU% mean 0.18 (median 0.17); FPS per GPU% mean 0.14 (median 0.14)
+  dips (5): 1% low mean 10.1, slowest frame mean 104.2 ms, over 16.7 ms mean 64.4, texture loading mean 0.06 ms a frame
+--fable2_query_wait=2: 5 launches
+  run1-__fable2_query_wait=2.log: dip 1% low 8 FPS, slowest 118.8 ms, 50 over 16.7 ms, texture loading up to 0.30 ms a frame; steady FPS 10-12
+  run2-__fable2_query_wait=2.log: dip 1% low 8 FPS, slowest 133.9 ms, 51 over 16.7 ms, texture loading up to 0.27 ms a frame; steady FPS 10-12
+  run3-__fable2_query_wait=2.log: dip 1% low 9 FPS, slowest 133.6 ms, 53 over 16.7 ms, texture loading up to 0.28 ms a frame; steady FPS 10-12
+  run4-__fable2_query_wait=2.log: dip 1% low 8 FPS, slowest 122.4 ms, 50 over 16.7 ms, texture loading up to 0.27 ms a frame; steady FPS 10-13
+  run5-__fable2_query_wait=2.log: dip 1% low 8 FPS, slowest 120.1 ms, 57 over 16.7 ms, texture loading up to 0.30 ms a frame; steady FPS 10-12
+  steady (90 periods): FPS mean 10.9 (median 10.8, min 9.9), 10% low mean 10.6 (median 10.5, min 9.5), 1% low mean 10.2 (median 10.2, min 8.3); process private memory mean 2743 MB, max 2777 MB
+  usage: CPU% of a core mean 82 (median 82) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 41 (median 41); GPU% mean 79 (median 81); FPS per CPU% mean 0.13 (median 0.13); FPS per GPU% mean 0.14 (median 0.13)
+  dips (5): 1% low mean 8.2, slowest frame mean 125.8 ms, over 16.7 ms mean 52.2, texture loading mean 0.28 ms a frame
+@build-1143 --fable2_query_wait=0: 2 launches
+  run2-_build_1143___fable2_query_wait=0.log: dip 1% low 8 FPS, slowest 150.0 ms, 55 over 16.7 ms, texture loading up to 0.05 ms a frame; steady FPS 11-14
+  run4-_build_1143___fable2_query_wait=0.log: dip 1% low 9 FPS, slowest 118.0 ms, 57 over 16.7 ms, texture loading up to 0.09 ms a frame; steady FPS 11-14
+  steady (36 periods): FPS mean 12.7 (median 12.4, min 11.1), 10% low mean 10.7 (median 10.9, min 8.8), 1% low mean 9.6 (median 9.1, min 8.4); process private memory mean 2754 MB, max 2810 MB
+  usage: CPU% of a core mean 155 (median 154) [2 processors allowed, mask 0x5000]; CPU% of the allowed mean 78 (median 77); GPU% mean 89 (median 89); FPS per CPU% mean 0.08 (median 0.08); FPS per GPU% mean 0.14 (median 0.14)
+  dips (2): 1% low mean 8.5, slowest frame mean 134.0 ms, over 16.7 ms mean 56.0, texture loading mean 0.07 ms a frame
+@build-1143 against --fable2_query_wait=2: steady fps z +11.11, p10 z +10.91, p1 z +10.61; dips 1% low z +2.61, slowest z -2.61
+@build-1143 against --fable2_query_wait=2: usage cpu z -3.74, gpu z +11.59, fps_per_cpu z +10.43, fps_per_gpu z +5.32
+@build-1143 against @build-1143 --fable2_query_wait=0: steady fps z +3.35, p10 z +7.17, p1 z +8.47; dips 1% low z +1.94, slowest z -1.94
+@build-1143 against @build-1143 --fable2_query_wait=0: usage cpu z -8.75, gpu z +7.34, fps_per_cpu z +8.75, fps_per_gpu z +0.23

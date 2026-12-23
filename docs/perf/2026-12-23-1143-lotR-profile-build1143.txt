@@ -1,0 +1,278 @@
+Profile: 60.0 s sampled every 2 ms, 115385 samples, 32567 ms of processor time caught running (0.54 cores), 27719 ms of it under title functions; threads caught waiting in the kernel for 396243 ms more (not counted); 4194834 cycles a ms
+
+Title functions by their own time (with the host code they call), then with what they call:
+  rank  address    own ms  own %  self ms   total ms  symbol
+     1  82CBD098   1642.6   5.04     68.5     1642.6  __imp__sub_82CBD098
+     2  82C52A80   1199.9   3.68   1174.6     7023.7  __imp__sub_82C52A80
+     3  821FE378   1047.7   3.22    122.3     1050.2  __imp__sub_821FE378
+     4  82C62548   1046.8   3.21   1046.8     1046.8  __imp__sub_82C62548
+     5  82C613D0    942.4   2.89    942.4      942.4  __imp__sub_82C613D0
+     6  82CF7F28    809.4   2.49    792.1      976.9  __imp__sub_82CF7F28
+     7  82C53A00    792.0   2.43    738.0      804.6  __imp__sub_82C53A00
+     8  8221EB58    671.6   2.06    671.6      671.6  __imp__sub_8221EB58
+     9  82CF8618    587.5   1.80    459.0     2228.0  __imp__sub_82CF8618
+    10  82C60458    558.9   1.72    558.9      558.9  __imp__sub_82C60458
+    11  82A2C9F8    558.9   1.72    556.2      641.9  __imp__sub_82A2C9F8
+    12  82CD7788    536.5   1.65      0.0      609.7  sub_82CD7788
+    13  82276C30    530.3   1.63    530.3    10215.1  __imp__sub_82276C30
+    14  82CD42B8    526.4   1.62      0.0      526.4  sub_82CD42B8
+    15  82C55AD8    423.3   1.30    359.8      705.4  __imp__sub_82C55AD8
+    16  822DE008    377.4   1.16    333.4     1877.4  __imp__sub_822DE008
+    17  82228570    367.1   1.13    367.1      367.1  __imp__sub_82228570
+    18  82A2D590    363.3   1.12    351.3      377.5  __imp__sub_82A2D590
+    19  82C61950    304.7   0.94    304.7      304.7  __imp__sub_82C61950
+    20  82C469F0    303.9   0.93    303.9      303.9  __imp__sub_82C469F0
+    21  82C55C40    248.2   0.76    189.4      622.1  __imp__sub_82C55C40
+    22  82C5F1B8    245.5   0.75    245.5      245.5  __imp__sub_82C5F1B8
+    23  82C55C88    244.9   0.75    204.8      576.4  __imp__sub_82C55C88
+    24  82C442C0    243.8   0.75    243.8      246.6  __imp__sub_82C442C0
+    25  82CF7080    220.8   0.68    208.1      299.8  __imp__sub_82CF7080
+    26  82C46F80    219.8   0.68    219.8      352.6  __imp__sub_82C46F80
+    27  82A2CC30    218.5   0.67    218.5      230.5  __imp__sub_82A2CC30
+    28  82CF8E70    205.6   0.63    205.6      205.6  __imp__sub_82CF8E70
+    29  82284448    181.9   0.56    181.9      181.9  __imp__sub_82284448
+    30  82CF8CA8    179.7   0.55    115.3     2839.3  __imp__sub_82CF8CA8
+    31  82CF8E38    171.5   0.53    171.5      171.5  __imp__sub_82CF8E38
+    32  82293CD0    167.5   0.51    167.5      167.5  __imp__sub_82293CD0
+    33  822286D0    167.5   0.51    129.2      645.1  __imp__sub_822286D0
+    34  82C550C0    166.2   0.51    166.2     7583.9  __imp__sub_82C550C0
+    35  8219EC50    155.8   0.48    155.8      155.8  __imp__sub_8219EC50
+    36  82228830    151.0   0.46    137.9     1186.3  __imp__sub_82228830
+    37  82239F68    150.9   0.46    150.9      150.9  __imp__sub_82239F68
+    38  82179350    145.3   0.45     49.7     1788.9  __imp__sub_82179350
+    39  82A2DAC0    141.8   0.44    106.5     1643.6  __imp__sub_82A2DAC0
+    40  82C53D10    138.5   0.43    135.5     1050.1  __imp__sub_82C53D10
+    41  82C55918    136.6   0.42    136.6      136.6  __imp__sub_82C55918
+    42  82C5DC48    134.2   0.41    134.2      134.2  __imp__sub_82C5DC48
+    43  82C46BA0    132.8   0.41    132.8      132.8  __imp__sub_82C46BA0
+    44  8220CA28    132.2   0.41    118.5      132.2  __imp__sub_8220CA28
+    45  821F57A8    130.7   0.40    130.7      133.4  __imp__sub_821F57A8
+    46  82A2C778    116.3   0.36    116.3      116.3  __imp__sub_82A2C778
+    47  82C544D0    114.8   0.35     53.2      114.8  __imp__sub_82C544D0
+    48  82241480    110.5   0.34    110.5      110.5  __imp__sub_82241480
+    49  82DFC6A8    108.3   0.33    108.3      291.1  __imp__sub_82DFC6A8
+    50  82C5F2D8    107.9   0.33    107.9      107.9  __imp__sub_82C5F2D8
+    51  82284508    107.8   0.33     99.6      373.6  __imp__sub_82284508
+    52  822285D8    104.0   0.32    104.0      443.6  __imp__sub_822285D8
+    53  82C60140    100.1   0.31    100.1      100.1  __imp__sub_82C60140
+    54  82C55470     97.9   0.30     97.9       97.9  __imp__sub_82C55470
+    55  82C554E8     93.7   0.29     93.7       93.7  __imp__sub_82C554E8
+    56  82A2D040     89.4   0.27     78.9     1056.6  __imp__sub_82A2D040
+    57  82CC2028     88.5   0.27      4.9       88.5  __imp__sub_82CC2028
+    58  82C60180     87.8   0.27     87.8     1259.6  __imp__sub_82C60180
+    59  82C606E8     84.3   0.26     84.3       84.3  __imp__sub_82C606E8
+    60  822DB950     81.0   0.25     81.0       81.0  __imp__sub_822DB950
+    61  82C5F810     80.5   0.25     74.9     2049.0  __imp__sub_82C5F810
+    62  82CF6F28     79.0   0.24     79.0       79.0  __imp__sub_82CF6F28
+    63  8221F730     78.6   0.24     78.6      118.7  __imp__sub_8221F730
+    64  82CF8DF0     75.0   0.23     75.0       75.0  __imp__sub_82CF8DF0
+    65  82C54E08     73.4   0.23     73.4       73.4  __imp__sub_82C54E08
+    66  82C509A8     73.3   0.23     73.3      163.8  __imp__sub_82C509A8
+    67  82CD6010     73.2   0.22      0.0       73.2  sub_82CD6010
+    68  8220D2F0     72.7   0.22     66.1      687.6  __imp__sub_8220D2F0
+    69  82CA2C60     71.1   0.22     22.6       71.1  sub_82CA2C60
+    70  82A2CDC0     64.4   0.20     64.4       85.7  __imp__sub_82A2CDC0
+    71  82260C28     64.2   0.20     64.2       67.6  __imp__sub_82260C28
+    72  822D7408     64.0   0.20     60.0       64.0  __imp__sub_822D7408
+    73  82214180     61.8   0.19     61.8     1071.9  __imp__sub_82214180
+    74  82C13C40     61.5   0.19     61.5       61.5  __imp__sub_82C13C40
+    75  821B7020     61.2   0.19     55.3       61.2  __imp__sub_821B7020
+    76  829FF648     60.7   0.19     58.3       64.1  __imp__sub_829FF648
+    77  82CD2F00     60.6   0.19     21.9       66.0  __imp__sub_82CD2F00
+    78  82228B28     57.8   0.18     57.8       57.8  __imp__sub_82228B28
+    79  82284810     54.8   0.17     54.8       54.8  __imp__sub_82284810
+    80  82C5F330     53.7   0.17     53.7       53.7  __imp__sub_82C5F330
+    81  82CD2F58     53.7   0.16     31.6       99.2  __imp__sub_82CD2F58
+    82  822281F8     51.4   0.16     51.4       61.8  __imp__sub_822281F8
+    83  82932A18     50.4   0.15     50.4       52.9  __imp__sub_82932A18
+    84  82227EA0     48.9   0.15     48.9       48.9  __imp__sub_82227EA0
+    85  8221AD90     48.7   0.15     45.7       51.9  __imp__sub_8221AD90
+    86  82C5ECE0     47.3   0.15     37.4       47.3  __imp__sub_82C5ECE0
+    87  82216980     46.1   0.14     37.7       84.8  __imp__sub_82216980
+    88  82C543F8     45.7   0.14     45.7      205.8  __imp__sub_82C543F8
+    89  8221F478     45.7   0.14     45.7       45.7  __imp__sub_8221F478
+    90  8220D058     44.8   0.14     42.5       82.3  __imp__sub_8220D058
+    91  82E041A8     44.8   0.14     38.3       51.8  __imp__sub_82E041A8
+    92  8229E090     44.4   0.14     44.4      190.7  __imp__sub_8229E090
+    93  82C0D488     44.0   0.13     41.1      192.3  __imp__sub_82C0D488
+    94  82213ED8     42.5   0.13     42.5     1114.4  __imp__sub_82213ED8
+    95  8221DF98     39.9   0.12     33.6       39.9  __imp__sub_8221DF98
+    96  82CD8F58     37.8   0.12      0.0       37.8  sub_82CD8F58
+    97  8220B698     37.7   0.12     37.7       53.9  __imp__sub_8220B698
+    98  82211410     37.7   0.12     37.7      142.8  __imp__sub_82211410
+    99  82C0EBF8     37.7   0.12     34.5      131.4  __imp__sub_82C0EBF8
+   100  821882B0     37.5   0.12      5.0       37.5  __imp__sub_821882B0
+   101  82C53750     36.3   0.11     25.7      107.0  __imp__sub_82C53750
+   102  82CD8C58     35.2   0.11     28.2       35.2  __imp__sub_82CD8C58
+   103  82C0FFF8     34.5   0.11     34.5      407.3  __imp__sub_82C0FFF8
+   104  82C50860     33.7   0.10     33.7       70.4  __imp__sub_82C50860
+   105  82C0A6A0     33.2   0.10     33.2      140.4  __imp__sub_82C0A6A0
+   106  82AAE628     32.5   0.10     32.5       41.7  __imp__sub_82AAE628
+   107  8220B7E0     32.4   0.10     28.9      175.6  __imp__sub_8220B7E0
+   108  83230688     32.4   0.10     32.4       62.5  __imp__sub_83230688
+   109  82214420     31.5   0.10     31.5      105.6  __imp__sub_82214420
+   110  8221D2E0     31.5   0.10     18.5       31.5  __imp__sub_8221D2E0
+   111  82226748     31.2   0.10     24.5       48.8  __imp__sub_82226748
+   112  82C0CDC8     30.2   0.09     30.2      138.0  __imp__sub_82C0CDC8
+   113  82D7BDC0     30.1   0.09     27.1       30.1  __imp__sub_82D7BDC0
+   114  8229DBD8     30.0   0.09     21.1       35.8  __imp__sub_8229DBD8
+   115  822298E0     29.9   0.09     29.9       38.6  __imp__sub_822298E0
+   116  822351F0     29.3   0.09     29.3       60.5  __imp__sub_822351F0
+   117  8220A748     28.9   0.09     25.9       52.4  __imp__sub_8220A748
+   118  821DB798     28.0   0.09     28.0       33.3  __imp__sub_821DB798
+   119  8322E208     27.8   0.09     27.8       59.2  __imp__sub_8322E208
+   120  8220DDB0     27.6   0.08     27.6      182.2  __imp__sub_8220DDB0
+   121  82226608     27.2   0.08     24.1       27.2  __imp__sub_82226608
+   122  8221E0F0     26.8   0.08     13.9       85.9  __imp__sub_8221E0F0
+   123  8220CF88     26.1   0.08     26.1       26.1  __imp__sub_8220CF88
+   124  821B6DA0     25.6   0.08     23.3       25.6  __imp__sub_821B6DA0
+   125  8221F410     25.3   0.08      6.4       47.4  __imp__sub_8221F410
+   126  82218568     25.2   0.08     22.6       25.2  __imp__sub_82218568
+   127  82C627E0     25.0   0.08     25.0       25.0  __imp__sub_82C627E0
+   128  82CE3460     24.9   0.08     21.9       24.9  __imp__sub_82CE3460
+   129  822AA628     24.8   0.08     24.8       24.8  __imp__sub_822AA628
+   130  8220B878     24.7   0.08     24.7       91.9  __imp__sub_8220B878
+   131  82277AF8     24.6   0.08     24.6     1877.4  __imp__sub_82277AF8
+   132  8221BCC8     24.5   0.08     21.0      226.2  __imp__sub_8221BCC8
+   133  822085D0     24.4   0.07     16.1       27.4  __imp__sub_822085D0
+   134  8221E720     24.3   0.07     18.6      110.8  __imp__sub_8221E720
+   135  82B5D548     23.8   0.07     23.8       23.8  __imp__sub_82B5D548
+   136  822E0508     23.8   0.07     14.5      475.3  __imp__sub_822E0508
+   137  82222400     23.5   0.07     23.5      425.5  __imp__sub_82222400
+   138  82C52648     23.3   0.07     23.3       23.3  __imp__sub_82C52648
+   139  83231D20     23.3   0.07     23.3       64.9  __imp__sub_83231D20
+   140  821CD6B8     22.8   0.07     16.7       22.8  __imp__sub_821CD6B8
+   141  8322E3C0     22.7   0.07     22.7      261.2  __imp__sub_8322E3C0
+   142  8221E680     22.1   0.07     22.1       26.4  __imp__sub_8221E680
+   143  8229DFE8     22.1   0.07     22.1      146.2  __imp__sub_8229DFE8
+   144  82B197C8     22.1   0.07     18.5       60.5  __imp__sub_82B197C8
+   145  8221A9B0     22.0   0.07     22.0       22.0  __imp__sub_8221A9B0
+   146  82C09018     21.7   0.07     21.7       32.7  __imp__sub_82C09018
+   147  822D97C8     21.4   0.07     15.2      334.8  __imp__sub_822D97C8
+   148  82216B28     21.4   0.07     18.9       51.2  __imp__sub_82216B28
+   149  821FDF10     21.1   0.06     21.1       32.1  __imp__sub_821FDF10
+   150  82A596F0     21.1   0.06     21.1       21.1  __imp__sub_82A596F0
+
+Host code title functions call (bindings' handlers, natives, kernel exports), and its top caller:
+     1    1568.0 ms  under 82CBD098  any360_NtYieldExecution
+     2     919.0 ms  under 821FE378  any360::xdk::CrtPow
+     3     609.7 ms  under 82CD7788  any360::host::rexglue::xdk::XAudioI3dl2Reverb
+     4     526.4 ms  under 82CD42B8  any360::xdk::XAudioXmaSubmit<any360::host::rexglue::xdk::XmaRegisterStores>
+     5     293.6 ms  under 82179350  __imp____restgprlr_27
+     6     132.6 ms  under 82C55AD8  __imp____savegprlr_27
+     7      85.0 ms  under 82C53A00  __imp____restgprlr_28
+     8      83.7 ms  under 82CC2028  any360_KeDelayExecutionThread
+     9      75.7 ms  under 822E0508  __imp____restgprlr_29
+    10      65.1 ms  under 82C544D0  __imp____restgprlr_26
+    11      63.0 ms  under 82C53A00  __imp____savegprlr_28
+    12      54.7 ms  under 82A2DAC0  __imp____restgprlr_25
+    13      53.3 ms  under 82CF8618  __imp____savefpr_15
+    14      52.4 ms  under 82C544D0  __imp____savegprlr_26
+    15      50.0 ms  under 82C5ECE0  __imp____savegprlr_29
+    16      48.5 ms  under 82CA2C60  any360::xdk::CrtMemcpy
+    17      48.4 ms  under 822286D0  __imp____savegprlr_23
+    18      39.5 ms  under 82CF8618  __imp____restfpr_15
+    19      39.3 ms  under 822DE008  __imp____restgprlr_23
+    20      37.8 ms  under 82CF8618  __imp____restgprlr_24
+    21      37.8 ms  under 82CD8F58  any360::host::rexglue::xdk::XAudioMixNative
+    22      32.5 ms  under 821882B0  any360_KeQuerySystemTime
+    23      30.8 ms  under 82CD2F00  any360::sys::RtlEnterCriticalSection
+    24      30.1 ms  under 82CD2F00  any360::sys::RtlLeaveCriticalSection
+    25      25.2 ms  under 82228830  __imp____savegprlr_25
+    26      23.4 ms  under 822DE008  __imp____savegprlr_14
+    27      21.6 ms  under 82CF8618  __imp____savegprlr_24
+    28      17.8 ms  under 8221C9C8  __imp____restgprlr_21
+    29      16.0 ms  under 821B7020  __imp____savegprlr_20
+    30      15.3 ms  under 8221E0F0  __imp____restgprlr_14
+    31      12.8 ms  under 82CD4008  any360::sys::AudioKernel::XmaWriteRegister
+    32      11.1 ms  under 82216980  __imp____restgprlr_20
+    33      10.8 ms  under 82220908  __imp____restgprlr_22
+    34       9.0 ms  under 82215378  rex::thread::global_critical_region::mutex
+    35       9.0 ms  under 821A8B28  _imp__XamInputGetCapabilities
+    36       8.9 ms  under 82222698  __imp____savegprlr_22
+    37       8.7 ms  under 822D7528  any360_NtWaitForMultipleObjectsEx
+    38       6.7 ms  under 82226748  rex::ppc::simde_mm_vmsum4fp
+    39       6.6 ms  under 8221BCC8  __imp____restgprlr_17
+    40       6.3 ms  under 824D5708  __imp____restgprlr_16
+    41       6.3 ms  under 8221DF98  __imp____savegprlr_21
+    42       6.2 ms  under 821FE378  __imp____savefpr_25
+    43       6.1 ms  under 82CBD098  _imp__NtYieldExecution
+    44       5.9 ms  under 82CD2F00  _imp__RtlLeaveCriticalSection
+    45       5.8 ms  under 8229DBD8  __imp____savefpr_14
+    46       5.8 ms  under 82B9F598  any360_KeWaitForSingleObject
+    47       5.3 ms  under 821FB520  __imp____savegprlr_16
+    48       5.3 ms  under 821C67D8  Mtx_lock
+    49       5.3 ms  under 822C9380  any360_NtSetEvent
+    50       4.0 ms  under 82CD8C58  _imp__KeReleaseSpinLockFromRaisedIrql
+    51       3.8 ms  under 821F71F0  __imp____savefpr_20
+    52       3.7 ms  under 821E9290  __imp____savefpr_28
+    53       3.6 ms  under 822095B8  __imp____restgprlr_15
+    54       3.1 ms  under 8229DBD8  __imp____restfpr_14
+    55       3.1 ms  under 82CD3630  any360_XMAReleaseContext
+    56       2.9 ms  under 82CE3460  any360_KeAcquireSpinLockAtRaisedIrql
+    57       2.7 ms  under 82CA30E8  any360::xdk::CrtCopyForward
+    58       2.6 ms  under 821FE378  __imp____restfpr_25
+    59       2.6 ms  under 821E9DC0  __imp____restfpr_28
+    60       2.5 ms  under 822B3848  _imp__XamInputGetState
+
+Host functions by the time they were the innermost frame (the kernel's left out):
+     1    1195.9 ms   3.67 %  RtlQueryPerformanceCounter
+     2    1174.6 ms   3.61 %  __imp__sub_82C52A80
+     3    1046.8 ms   3.21 %  __imp__sub_82C62548
+     4     942.4 ms   2.89 %  __imp__sub_82C613D0
+     5     792.1 ms   2.43 %  __imp__sub_82CF7F28
+     6     738.0 ms   2.27 %  __imp__sub_82C53A00
+     7     558.9 ms   1.72 %  __imp__sub_82C60458
+     8     556.2 ms   1.71 %  __imp__sub_82A2C9F8
+     9     530.3 ms   1.63 %  __imp__sub_82276C30
+    10     529.5 ms   1.63 %  any360::xdk::CrtPow
+    11     492.4 ms   1.51 %  any360::gfx::vk::VulkanRenderer::Draw
+    12     482.1 ms   1.48 %  any360::xdk::i3dl2::FrameFma<any360::xdk::i3dl2::Form{any360::xdk::i3dl2::CrossfadeForm{enum any360::xdk::i3dl2::Fade{0,1,1,1},enum any360::xdk::i3dl2::Fade:0,enum any360::xdk::i3dl2::Fade{0,0,0,0},enum any360::xdk::i3dl2::Fade:0,enum any360::xdk::i3dl2::Fade:0,enum any360::xdk::i3dl2::Fade:0},any360::xdk::i3dl2::CrossfadeForm{enum any360::xdk::i3dl2::Fade{0,1,1,1},enum any360::xdk::i3dl2::Fade:0,enum any360::xdk::i3dl2::Fade{0,0,0,0},enum any360::xdk::i3dl2::Fade:0,enum any360::xdk::i3dl2::Fade:0,enum any
+    13     467.0 ms   1.43 %  vk_icdGetInstanceProcAddrSG
+    14     459.0 ms   1.41 %  __imp__sub_82CF8618
+    15     433.3 ms   1.33 %  Thread32Next
+    16     367.1 ms   1.13 %  __imp__sub_82228570
+    17     359.8 ms   1.10 %  __imp__sub_82C55AD8
+    18     351.3 ms   1.08 %  __imp__sub_82A2D590
+    19     344.2 ms   1.06 %  any360::gfx::CommandProcessor::ExecutePacket
+    20     333.4 ms   1.02 %  __imp__sub_822DE008
+    21     304.7 ms   0.94 %  __imp__sub_82C61950
+    22     303.9 ms   0.93 %  __imp__sub_82C469F0
+    23     293.6 ms   0.90 %  __imp____restgprlr_27
+    24     245.5 ms   0.75 %  __imp__sub_82C5F1B8
+    25     243.8 ms   0.75 %  __imp__sub_82C442C0
+    26     227.3 ms   0.70 %  any360::xdk::detail::PowPlain
+    27     219.8 ms   0.68 %  __imp__sub_82C46F80
+    28     218.5 ms   0.67 %  __imp__sub_82A2CC30
+    29     214.9 ms   0.66 %  av_add_stable
+    30     208.1 ms   0.64 %  __imp__sub_82CF7080
+    31     205.6 ms   0.63 %  __imp__sub_82CF8E70
+    32     204.8 ms   0.63 %  __imp__sub_82C55C88
+    33     196.6 ms   0.60 %  _NLG_Return2
+    34     195.5 ms   0.60 %  any360::gfx::CommandProcessor::ExecuteType0
+    35     191.5 ms   0.59 %  RtlDelayExecution
+    36     189.4 ms   0.58 %  __imp__sub_82C55C40
+    37     184.3 ms   0.57 %  any360::sys::Scheduler::ZeroDelay
+    38     181.9 ms   0.56 %  __imp__sub_82284448
+    39     171.5 ms   0.53 %  __imp__sub_82CF8E38
+    40     167.5 ms   0.51 %  __imp__sub_82293CD0
+    41     166.2 ms   0.51 %  __imp__sub_82C550C0
+    42     162.2 ms   0.50 %  any360::xdk::detail::PowIntegerKind
+    43     161.1 ms   0.49 %  memmove
+    44     157.7 ms   0.48 %  RtlAcquireSRWLockExclusive
+    45     155.8 ms   0.48 %  __imp__sub_8219EC50
+    46     153.0 ms   0.47 %  IcdPresentBuffers
+    47     150.9 ms   0.46 %  __imp__sub_82239F68
+    48     150.7 ms   0.46 %  rex::chrono::Clock::QueryGuestTickCount
+    49     137.9 ms   0.42 %  __imp__sub_82228830
+    50     136.6 ms   0.42 %  __imp__sub_82C55918
+    51     135.5 ms   0.42 %  __imp__sub_82C53D10
+    52     134.2 ms   0.41 %  __imp__sub_82C5DC48
+    53     132.8 ms   0.41 %  __imp__sub_82C46BA0
+    54     132.6 ms   0.41 %  __imp____savegprlr_27
+    55     130.7 ms   0.40 %  __imp__sub_821F57A8
+    56     129.2 ms   0.40 %  __imp__sub_822286D0
+    57     126.7 ms   0.39 %  RtlReleaseSRWLockExclusive
+    58     118.5 ms   0.36 %  __imp__sub_8220CA28
+    59     117.1 ms   0.36 %  sub_821FE378
+    60     116.3 ms   0.36 %  __imp__sub_82A2C778

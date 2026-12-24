@@ -55,6 +55,7 @@ set(FABLE2_SOURCES
     src/id_search.cpp
     src/frame_waits.cpp
     src/present_interval.cpp
+    src/d3d_cases.cpp
 )
 
 if(WIN32)

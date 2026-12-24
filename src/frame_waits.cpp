@@ -57,7 +57,7 @@ REXCVAR_DEFINE_INT32(fable2_tick_sleep_us, 0, "Fable II",
                      "Game loop between two ticks: 0 yields (the game's own), N sleeps N microseconds");
 REXCVAR_DEFINE_BOOL(fable2_tick_wait, false, "Fable II",
                     "Game loop between two ticks: sleep until shortly before the next tick is due");
-REXCVAR_DEFINE_BOOL(fable2_tick_host_yield, true, "Fable II",
+REXCVAR_DEFINE_BOOL(fable2_tick_host_yield, false, "Fable II",
                     "Tick wait within its margin: yield the host thread (true) or the guest's NtYieldExecution (false)");
 REXCVAR_DEFINE_BOOL(fable2_frame_stats, false, "Fable II",
                     "Log the frames drawn on a new frame of the game loop and those drawn again on the same one");

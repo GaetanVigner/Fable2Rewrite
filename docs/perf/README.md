@@ -240,3 +240,11 @@ switch (steps to -26 ms). Steps of exactly one tick: 0 in most 5 s periods, 1-4 
 at about 250 s during a camera pan: 12 different pictures, neighbour differences 0.9-2.3 of 255. The default stays the
 game's own (2) until the owner has looked. Logs and shots: F:/Crackdown/scratch/port-fable-2/gi-counter.log,
 gi-shots.log, gi-shots/.
+
+Tick wait, host yield against the guest's NtYieldExecution (2026-12-24, Any360 0.1.1325 with landing 2's pacer fix,
+lot R, timed, all lots paused, 360 s a launch, alternating, no shots; launches 2-6 a side, pair 1 redone because
+another session loaded the CPU during it): guest yield FPS 13.6 (median 13.1), 10% low 12.9, 1% low 10.9; host yield
+13.6 (median 13.3), 12.9, 10.8. Rank test, guest against host: steady -0.44, 10% low -0.61, 1% low +0.75, slowest
+frame in dips +1.98. Pacer sleeps that ended at a wait's end: 83 of 1576 (5.3%) and 68 of 1227 (5.5%), against 38 of
+106 before the fix. Tick sleeps over 5-20 ms: 866 and 825; over 20 ms: 17 and 36. No difference, so
+`--fable2_tick_host_yield` now defaults to false (the guest's own yield); the flag stays for comparison.

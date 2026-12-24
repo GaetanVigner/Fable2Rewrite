@@ -252,3 +252,12 @@ Both sides ran on the fixed version, so this shows the two paths equal, not what
 before it; the gain shown is the pacer's own count (36% of its sleeps ended at a wait's end before, 5% now on both
 paths). Overruns over 20 ms, 17 against 36, are too few to judge; kept in case they come back. The flag goes once a
 later version confirms it.
+
+Slow frames on the Radeon in play (2026-12-24, Any360 0.1.1325, lot R, untimed, `--any360_slow_frames=true` with the
+A/B's flags, input script and route replay; without `--any360_input_script` and `--any360_input_replay` the game stays
+on its title loop and never loads Bowerstone, so every run needs them): 12-15 FPS. Every frame takes about 74 ms on the
+card (draws 55-60, resolves 4.8, other 3.9, texture copies 2.3, layer copies 2.0, depth resolves 0.8), and a frame
+takes 76 ms on average, so the card sets the pace. The 120 slowest frames (94 ms on average, 114 at most) are 18 ms
+over the others: 89 waited for the card at a memexport (83 ms on average, the CPU waiting for the frame before to
+finish on the card), 23 had a spike in the renderer's own work (up to 38 ms). Cutting the memexport waits alone can
+win at most the overlap of the CPU's 10 ms with the card's 74; the draws are the cost.

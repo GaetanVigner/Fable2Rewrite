@@ -11,7 +11,8 @@
 // --fable2_tick_sleep_us: 0 yields as the game does, N sleeps N microseconds there instead.
 // --fable2_tick_wait sleeps there until shortly before the next tick is due, then lets the loop read the time
 // itself (off until verified); within that margin it yields the host thread directly, not through the guest's
-// NtYieldExecution, whose spin pacer sleeps about 30 ms at times on this loop's yields. The loop holds its tick
+// NtYieldExecution, whose spin pacer sleeps about 30 ms at times on this loop's yields
+// (--fable2_tick_host_yield=false keeps the guest's). The loop holds its tick
 // state in registers at that call: f31 the seconds since the time base, f26 those at its start, f25 its ticks a
 // second, r23 the tick it started from and r28 the last tick run; the next tick is due once
 // f31 >= f26 + (r28 + 1 - r23) / f25. It sleeps (any360::sys::PreciseSleep) to kTickMargin before that, and only
@@ -44,6 +45,8 @@ REXCVAR_DEFINE_INT32(fable2_tick_sleep_us, 0, "Fable II",
                      "Game loop between two ticks: 0 yields (the game's own), N sleeps N microseconds");
 REXCVAR_DEFINE_BOOL(fable2_tick_wait, false, "Fable II",
                     "Game loop between two ticks: sleep until shortly before the next tick is due");
+REXCVAR_DEFINE_BOOL(fable2_tick_host_yield, true, "Fable II",
+                    "Tick wait within its margin: yield the host thread (true) or the guest's NtYieldExecution (false)");
 REXCVAR_DEFINE_BOOL(fable2_frame_stats, false, "Fable II",
                     "Log the frames drawn on a new frame of the game loop and those drawn again on the same one");
 REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",
@@ -230,8 +233,14 @@ extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
     g_last_sleep_ns = -1;
   }
   if (REXCVAR_GET(fable2_tick_wait)) {
-    if (!SleepToTick(ctx)) std::this_thread::yield();
-    ctx.r3.u64 = 1;
+    if (SleepToTick(ctx)) {
+      ctx.r3.u64 = 1;
+    } else if (REXCVAR_GET(fable2_tick_host_yield)) {
+      std::this_thread::yield();
+      ctx.r3.u64 = 1;
+    } else {
+      __imp__sub_82CBD098(ctx, base);
+    }
   } else if (const int us = REXCVAR_GET(fable2_tick_sleep_us); us > 0) {
     SleepMicroseconds(us);
     ctx.r3.u64 = 1;

@@ -42,6 +42,10 @@
 #include "any360/host/rexglue.h"
 #include "any360/sys/spin_pacer.h"
 
+namespace fable2 {
+std::string ThreadSnapshot();
+}
+
 REXCVAR_DEFINE_INT32(fable2_query_wait, 2, "Fable II",
                      "Occlusion result wait: 0 spins (the game's own), 1 yields, 2 (default) sleeps on the GPU's progress");
 REXCVAR_DEFINE_INT32(fable2_tick_sleep_us, 0, "Fable II",
@@ -68,10 +72,6 @@ extern "C" void __imp__sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base);
 namespace {
 
 using Clock = std::chrono::steady_clock;
-
-namespace fable2 {
-std::string ThreadSnapshot();
-}
 
 std::atomic<uint64_t> g_results{0}, g_not_ready{0}, g_wait_ns{0};
 std::atomic<int64_t> g_stats_since{0};

@@ -35,6 +35,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdio>
 #include <cstring>
 #include <string>
 #include <thread>
@@ -44,6 +45,8 @@
 
 namespace fable2 {
 std::string ThreadSnapshot();
+uint64_t ProcessPageFaults();
+double FreeMemoryGB();
 }
 
 REXCVAR_DEFINE_INT32(fable2_query_wait, 2, "Fable II",
@@ -158,6 +161,7 @@ namespace {
 
 constexpr auto kTickMargin = std::chrono::microseconds(2000), kTickMinSleep = std::chrono::microseconds(500);
 
+std::atomic<uint64_t> g_sleep_over[4]{};
 std::atomic<uint64_t> g_tick_waits{0}, g_tick_sleeps{0}, g_tick_slept_ns{0}, g_ticks_one{0}, g_ticks_late{0};
 std::atomic<uint32_t> g_ticks_most{0};
 uint32_t g_last_tick = 0;
@@ -213,11 +217,12 @@ void CountTicks(uint32_t last_tick) {
   if (seconds < 5.0 || !g_tick_since.compare_exchange_strong(since, now)) return;
   REXLOG_INFO("Fable II: game loop {:.0f} waits a second, {:.0f} slept ({:.1f} ms a second); ticks between two "
               "waits: one {}, more {} (most {}); a tick's start after its time: {:.3f} ms on average, {:.3f} ms "
-              "the most, {} over 1 ms",
+              "the most, {} over 1 ms; sleeps over their time: {} under 1 ms, {} 1-5 ms, {} 5-20 ms, {} over 20 ms",
               g_tick_waits.exchange(0) / seconds, g_tick_sleeps.exchange(0) / seconds,
               g_tick_slept_ns.exchange(0) / 1e6 / seconds, g_ticks_one.exchange(0), g_ticks_late.exchange(0),
               g_ticks_most.exchange(0), g_late_count ? g_late_ns / 1e6 / double(g_late_count) : 0.0,
-              g_late_most_ns / 1e6, g_late_over_ms);
+              g_late_most_ns / 1e6, g_late_over_ms, g_sleep_over[0].exchange(0), g_sleep_over[1].exchange(0),
+              g_sleep_over[2].exchange(0), g_sleep_over[3].exchange(0));
   g_late_count = g_late_ns = g_late_most_ns = g_late_over_ms = 0;
 }
 
@@ -227,12 +232,23 @@ bool SleepToTick(const PPCContext& ctx) {
   if (!(left > 0.0) || left > 1.0) return false;
   const auto sleep = std::chrono::nanoseconds(int64_t(left * 1e9)) - kTickMargin;
   if (sleep < kTickMinSleep) return false;
+  const bool threads = REXCVAR_GET(fable2_late_tick_threads);
+  const uint64_t faults = threads ? fable2::ProcessPageFaults() : 0;
   const auto start = Clock::now();
   if (!any360::sys::PreciseSleep(sleep)) return false;
+  const auto over = Clock::now() - start - sleep;
+  g_sleep_over[over < std::chrono::milliseconds(1)    ? 0
+               : over < std::chrono::milliseconds(5)  ? 1
+               : over < std::chrono::milliseconds(20) ? 2
+                                                      : 3]
+      .fetch_add(1, std::memory_order_relaxed);
   g_last_sleep_ns = std::chrono::nanoseconds(sleep).count();
-  if (REXCVAR_GET(fable2_late_tick_threads) && g_late_logged < 40 &&
-      Clock::now() - start > sleep + std::chrono::milliseconds(5))
-    g_wake_snapshot = fable2::ThreadSnapshot();
+  if (threads && g_late_logged < 40 && over > std::chrono::milliseconds(5)) {
+    char memory[96];
+    std::snprintf(memory, sizeof(memory), "; %llu page faults in the sleep, %.1f GB free",
+                  static_cast<unsigned long long>(fable2::ProcessPageFaults() - faults), fable2::FreeMemoryGB());
+    g_wake_snapshot = fable2::ThreadSnapshot() + memory;
+  }
   g_tick_sleeps.fetch_add(1, std::memory_order_relaxed);
   g_tick_slept_ns.fetch_add(uint64_t(std::chrono::nanoseconds(Clock::now() - start).count()),
                             std::memory_order_relaxed);

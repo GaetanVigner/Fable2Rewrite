@@ -1,7 +1,9 @@
 // The scheduling state of the threads at one moment (NtQuerySystemInformation, SystemProcessInformation): this
 // process's threads running, ready or waiting, with the ready ones' priorities, and the machine's threads running and
-// ready. Read when a tick's sleep came back late, to tell a crowded lot from a thread left waiting at a low priority.
+// ready (the idle process left out); the process's page faults and the free memory. Read when a tick's sleep came back
+// late.
 #include <windows.h>
+#include <psapi.h>
 
 #include <cstdint>
 #include <cstdio>
@@ -48,10 +50,12 @@ std::string ThreadSnapshot() {
     const auto* threads = reinterpret_cast<const ThreadInfo*>(process + kThreadsOffset);
     for (ULONG i = 0; i < count; ++i) {
       const ULONG state = threads[i].state;
-      const bool running = state == kRunning || state == kStandby;
-      const bool ready = state == kReady || state == kDeferredReady;
-      all_running += running;
-      all_ready += ready;
+      const bool running = state == kRunning;
+      const bool ready = state == kReady || state == kDeferredReady || state == kStandby;
+      if (id != 0) {
+        all_running += running;
+        all_ready += ready;
+      }
       if (id != self) continue;
       own_running += running;
       own_waiting += !running && !ready;
@@ -64,10 +68,22 @@ std::string ThreadSnapshot() {
     at += next;
   }
   char text[256];
-  std::snprintf(text, sizeof(text), "this process %d running, %d ready (priorities:%s), %d waiting; machine %d running, %d ready",
+  std::snprintf(text, sizeof(text), "this process %d running, %d ready (priorities:%s), %d waiting; machine (idle threads left out) %d running, %d ready",
                 own_running, own_ready, ready_priorities.empty() ? " none" : ready_priorities.c_str(), own_waiting,
                 all_running, all_ready);
   return text;
+}
+
+uint64_t ProcessPageFaults() {
+  PROCESS_MEMORY_COUNTERS counters{};
+  counters.cb = sizeof(counters);
+  return K32GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)) ? counters.PageFaultCount : 0;
+}
+
+double FreeMemoryGB() {
+  MEMORYSTATUSEX status{};
+  status.dwLength = sizeof(status);
+  return GlobalMemoryStatusEx(&status) ? double(status.ullAvailPhys) / double(1ull << 30) : 0.0;
 }
 
 }  // namespace fable2

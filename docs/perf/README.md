@@ -221,3 +221,12 @@ D3dBufferAppend 82B93150 proven (2026-12-24): D3D self-test, case FableBufferApp
 lot G, slice 100 ms); the self-test was started by a test-only trigger on BlendEnable 821DC600 (local branch
 selftest/fable2-1299-trigger, never pushed, dropped after the run) until Any360's landing 3 starts it from the D3D
 state setters. Log: F:/Crackdown/scratch/port-fable-2/selftest-1299.log.
+
+Render time at interval 1 (2026-12-24, fable2-1299b, lot G, 60 Hz vsync, untimed, `--fable2_present_interval=1
+--fable2_render_time_stats=true`): the time the frames are drawn for (sub_821C38C8's f1) moves 1.000 s a second, at 60
+frames a second, so it follows the clock and not a fixed step a frame. But in play (from about 145 s) every 5 s period
+holds a frame drawn for an earlier time than the frame before it (steps down to -26 ms) and steps of exactly 33.33 ms,
+one tick: the render time is held back to the game's ticks, then jumps. In the intro's 30-frame part the steps stay
+between 16 and 51 ms. At interval 2 on lot R (same build) the steps stay between 11 and 55 ms in play. Interval 1 is
+not correct as it is: frames out of time order. Logs: F:/Crackdown/scratch/port-fable-2/tick-G-off-iv1.log,
+tick-R-on-1299.log (the latter shared the Radeon with GTA IV at its end; its render steps before 16:56:47 are used).

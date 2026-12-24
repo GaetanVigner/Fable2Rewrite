@@ -24,6 +24,9 @@
 // (sub_822943E8 at 0x822E065C: the ring's +64, the slot before its write position +24). --fable2_frame_stats logs,
 // every 5 s, the frames drawn on a slot new since the last frame and those drawn again on the same slot.
 //
+// --fable2_render_time_stats logs, every 5 s, the time the frames are drawn for (sub_821C38C8's f1): how far it
+// moves a second of the host's clock, and its smallest and largest step between two frames.
+//
 // --fable2_wait_stats logs, every 5 s, the results read, the tries that found them not ready, and the time spent
 // waiting for them.
 #include <rex/cvar.h>
@@ -49,12 +52,15 @@ REXCVAR_DEFINE_BOOL(fable2_tick_host_yield, true, "Fable II",
                     "Tick wait within its margin: yield the host thread (true) or the guest's NtYieldExecution (false)");
 REXCVAR_DEFINE_BOOL(fable2_frame_stats, false, "Fable II",
                     "Log the frames drawn on a new frame of the game loop and those drawn again on the same one");
+REXCVAR_DEFINE_BOOL(fable2_render_time_stats, false, "Fable II",
+                    "Log the render time the draws are asked for: its advance a second and its steps, every 5 s");
 REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",
                     "Log the occlusion results read and the time waited for them every 5 s");
 
 extern "C" void sub_8220BE78(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_822943E8(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -281,4 +287,44 @@ extern "C" void sub_822943E8(PPCContext& __restrict ctx, uint8_t* base) {
   const uint32_t ring = ctx.r3.u32;
   __imp__sub_822943E8(ctx, base);
   if (count) CountFrame(ring, LoadU32(base, ring + 64));
+}
+
+namespace {
+
+double g_last_render_time = 0.0, g_render_advance = 0.0, g_render_step_min = 1e9, g_render_step_max = 0.0;
+uint64_t g_render_frames = 0;
+bool g_has_render_time = false;
+Clock::time_point g_render_since{};
+
+void CountRenderTime(double time) {
+  const auto now = Clock::now();
+  if (g_has_render_time) {
+    const double step = time - g_last_render_time;
+    g_render_advance += step;
+    g_render_step_min = std::min(g_render_step_min, step);
+    g_render_step_max = std::max(g_render_step_max, step);
+    ++g_render_frames;
+  } else {
+    g_render_since = now;
+  }
+  g_last_render_time = time;
+  g_has_render_time = true;
+  const double seconds = std::chrono::duration<double>(now - g_render_since).count();
+  if (seconds < 5.0) return;
+  REXLOG_INFO("Fable II: render time {:.3f} s a second over {:.1f} frames a second; a frame's step {:.2f} to {:.2f} ms",
+              g_render_advance / seconds, g_render_frames / seconds, g_render_step_min * 1e3, g_render_step_max * 1e3);
+  g_render_advance = 0.0;
+  g_render_step_min = 1e9;
+  g_render_step_max = 0.0;
+  g_render_frames = 0;
+  g_render_since = now;
+}
+
+}  // namespace
+
+// The draws of a frame (sub_8236C520 calls it once a frame drawn with f1, the time the frame is drawn for: the time
+// base's count over its frequency, less a delay).
+extern "C" void sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base) {
+  if (REXCVAR_GET(fable2_render_time_stats)) CountRenderTime(ctx.f1.f64);
+  __imp__sub_821C38C8(ctx, base);
 }

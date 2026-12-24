@@ -10,10 +10,12 @@
 // The fixed-step game loop (sub_82276C30) yields (sub_82CBD098, NtYieldExecution) while no tick is due.
 // --fable2_tick_sleep_us: 0 yields as the game does, N sleeps N microseconds there instead.
 // --fable2_tick_wait sleeps there until shortly before the next tick is due, then lets the loop read the time
-// itself (off until verified). The loop holds its tick state in registers at that call: f31 the seconds since the
-// time base, f26 those at its start, f25 its ticks a second, r23 the tick it started from and r28 the last tick
-// run; the next tick is due once f31 >= f26 + (r28 + 1 - r23) / f25. It sleeps (any360::sys::PreciseSleep) to
-// kTickMargin before that, and only when at least kTickMargin + kTickMinSleep is left; otherwise it yields.
+// itself (off until verified); within that margin it yields the host thread directly, not through the guest's
+// NtYieldExecution, whose spin pacer sleeps about 30 ms at times on this loop's yields. The loop holds its tick
+// state in registers at that call: f31 the seconds since the time base, f26 those at its start, f25 its ticks a
+// second, r23 the tick it started from and r28 the last tick run; the next tick is due once
+// f31 >= f26 + (r28 + 1 - r23) / f25. It sleeps (any360::sys::PreciseSleep) to kTickMargin before that, and only
+// when at least kTickMargin + kTickMinSleep is left; otherwise it yields.
 // With --fable2_wait_stats the ticks between two waits are counted either way (more than one: ticks run late),
 // and so is each tick's lateness: the return of the last wait before it, after the time it was due.
 //
@@ -227,7 +229,8 @@ extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
     g_last_due = g_last_call + std::chrono::nanoseconds(int64_t(std::clamp(left, -1.0, 1.0) * 1e9));
     g_last_sleep_ns = -1;
   }
-  if (REXCVAR_GET(fable2_tick_wait) && SleepToTick(ctx)) {
+  if (REXCVAR_GET(fable2_tick_wait)) {
+    if (!SleepToTick(ctx)) std::this_thread::yield();
     ctx.r3.u64 = 1;
   } else if (const int us = REXCVAR_GET(fable2_tick_sleep_us); us > 0) {
     SleepMicroseconds(us);

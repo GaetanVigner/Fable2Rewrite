@@ -261,3 +261,16 @@ takes 76 ms on average, so the card sets the pace. The 120 slowest frames (94 ms
 over the others: 89 waited for the card at a memexport (83 ms on average, the CPU waiting for the frame before to
 finish on the card), 23 had a spike in the renderer's own work (up to 38 ms). Cutting the memexport waits alone can
 win at most the overlap of the CPU's 10 ms with the card's 74; the draws are the cost.
+
+Lionhead dynamics, verify (2026-12-24, Any360 0.1.1325 + the profile edges, lot G, Bowerstone route,
+`--any360_xdk_verify=true`, 300 s): LionheadEnvelope (82C613D0) 1,074,310 calls, 0 declined, 0 different, always 6
+channels, calls of 2 to 18 samples (18 the most); LionheadClamp (82C5F2D8) 35,547 calls, 0 declined, 0 different, 6
+channels x 256 samples. Both bound on main.
+
+Host clock (same build, lot G, untimed, the counters on): `--fable2_host_clock` with `--fable2_game_interval=1`: 60.0
+FPS in play, median 16.6 ms, 10% low 57.0-57.5, 1% low 35.4-38.1; render time 1.000 s a second in play; 1 frame drawn
+for an earlier time (the scene change, as without it), 7 one-tick steps, all in the game's 30 FPS intro. With
+`--fable2_game_immediate` as well, x2 render scale and MSAA 4x (profiler on from 200 s): 320-757 FPS in the menus,
+52-96 in play (median 11.8 ms, 84.6 FPS, at the end), render time 1.000 s a second, the game loop at 30 ticks a second,
+1 frame for an earlier time, 4 one-tick steps. The game's frame time follows real time above 60 with the host clock;
+without it, at immediate, every present would add 1/60 s.

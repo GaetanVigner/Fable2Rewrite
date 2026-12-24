@@ -1,5 +1,4 @@
 // D3D self-test cases (any360_d3d_selftest, Any360's docs/D3D.md) for the binds Any360 has no generic case for.
-// The self-test starts from the GPU wait step bound by xdk_crt (D3dGpuWaitStep sees the device there).
 #include <cstdint>
 #include <random>
 

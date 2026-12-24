@@ -230,3 +230,13 @@ one tick: the render time is held back to the game's ticks, then jumps. In the i
 between 16 and 51 ms. At interval 2 on lot R (same build) the steps stay between 11 and 55 ms in play. Interval 1 is
 not correct as it is: frames out of time order. Logs: F:/Crackdown/scratch/port-fable-2/tick-G-off-iv1.log,
 tick-R-on-1299.log (the latter shared the Radeon with GTA IV at its end; its render steps before 16:56:47 are used).
+
+The game's own interval 1 (2026-12-24, fable2-gi = Any360 0.1.1311 + efde2ff, lot G, 60 Hz vsync, untimed,
+`--fable2_game_interval=1 --fable2_render_time_stats=true`): the game made its device with interval 1 itself ("the
+game's presentation interval is now 0x1"), 60.0 FPS, median 16.5-16.6 ms, 10% low 56.1-56.8, 1% low 32.0-37.6. Frames
+drawn for an earlier time than the frame before: 2 in 300 s (counter run: one at a scene change, step -1 ms, as at
+interval 2; one at -5 ms) and 2 in 280 s (shots run), against at least one in every 5 s period with the device-only
+switch (steps to -26 ms). Steps of exactly one tick: 0 in most 5 s periods, 1-4 in the others. A burst of 12 presents
+at about 250 s during a camera pan: 12 different pictures, neighbour differences 0.9-2.3 of 255. The default stays the
+game's own (2) until the owner has looked. Logs and shots: F:/Crackdown/scratch/port-fable-2/gi-counter.log,
+gi-shots.log, gi-shots/.

@@ -54,6 +54,7 @@ set(FABLE2_SOURCES
     src/hdr_histogram.cpp
     src/id_search.cpp
     src/frame_waits.cpp
+    src/present_interval.cpp
 )
 
 if(WIN32)

@@ -163,7 +163,9 @@ Game loop tick wait (`--fable2_tick_wait`, src/frame_waits.cpp): one launch each
 | lot G, off | 30.0 | 29.2 | 27.8 | 140 | 1277894 | 0.343 ms | 122 | 0 |
 | lot G, on | 30.0 | 29.2 | 28.0 | 89 | 119831 | 0.078 ms | 50 | 3 |
 
-The loop ran 30 ticks a second in all four, one tick between two waits but for 6 to 9 in each whole run. On, it
+These launches had vsync on and the 60 Hz vblank (the A/Bs pass `--vsync=false --any360_gpu_vblank_hz=1000`): the
+game presents every second vblank, so lot G sat at its 30 FPS cap and measured CPU only; lot R, GPU-bound at about
+64 ms a frame (draws about 50 ms), is under the cap. The loop ran 30 ticks a second in all four, one tick between two waits but for 6 to 9 in each whole run. On, it
 sleeps 30 times a second, about 800 ms a second, and about half a core less is spent; ticks start later than due
 by less on average. One launch each, untimed: a trend. It stays off until a timed A/B shows the lows unchanged.
 Logs: F:/Crackdown/scratch/port-fable-2/tick-{R,G}-{off,on}.log, verify-hdr.log.

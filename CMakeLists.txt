@@ -54,6 +54,7 @@ set(FABLE2_SOURCES
     src/hdr_histogram.cpp
     src/id_search.cpp
     src/frame_waits.cpp
+    src/thread_snapshot.cpp
     src/present_interval.cpp
     src/d3d_cases.cpp
     src/input_stats.cpp
@@ -76,6 +77,7 @@ target_link_libraries(fable2 PRIVATE any360_host_rexglue)
 # The C runtime functions Any360 has natives for, memcpy 82CA2C60 among them (Any360 0.1.914 on), bound at build
 # time. Fable II has no fibers, so no any360_bind_xapi_fibers.
 any360_bind_xdk_crt(fable2 "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
+any360_d3d_layout(fable2 fable2 "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
 
 # -DFABLE2_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap
 # corruption where it happens.

@@ -3,7 +3,7 @@
 // the function's own code as its fallback; --any360_xdk_natives=false runs the functions' own code alone. Each
 // address is the function with the same instructions as the one Mirror's Edge, Test Drive Unlimited or Crackdown
 // binds (Any360's db/xdk.json).
-// The D3D state setters read the device's fields through this runtime's layout (src/d3d_layout.h, generated from
+// The D3D state setters read the device's fields through this runtime's layout (d3d_layout.h, which the build writes from
 // Any360's titles/fable2/d3d_layout.json); one that reads a field the layout does not map stays unbound.
 #include "any360/host/xdk_natives.h"
 #include "d3d_layout.h"
@@ -54,7 +54,7 @@ ANY360_XDK_BIND_WITH(82CA62E0, CrtParseNative, &kParse_82CA62E0)   // strtol 1.6
 // XAPI
 ANY360_XDK_BIND(82CC1C70, XapiGetLastError)          // 1.17-1.20x
 ANY360_XDK_BIND(82CC1C20, XapiSetLastError)          // 1.18-1.21x
-// D3D (the fields they read: src/d3d_layout.h)
+// D3D (the fields they read: d3d_layout.h)
 ANY360_XDK_BIND(8226B018, D3dState<::any360::host::rexglue::xdk::d3d_state::ZWriteEnable>)         // 1.3x
 ANY360_XDK_BIND(821FABA0, D3dState<::any360::host::rexglue::xdk::d3d_state::ResourceType>)         // 1.2-1.3x
 ANY360_XDK_BIND(821FAFF8, D3dState<::any360::host::rexglue::xdk::d3d_state::FormatBlock>)          // 1.5x

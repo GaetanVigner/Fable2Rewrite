@@ -52,6 +52,9 @@ REXCVAR_DEFINE_BOOL(fable2_tick_host_yield, true, "Fable II",
                     "Tick wait within its margin: yield the host thread (true) or the guest's NtYieldExecution (false)");
 REXCVAR_DEFINE_BOOL(fable2_frame_stats, false, "Fable II",
                     "Log the frames drawn on a new frame of the game loop and those drawn again on the same one");
+REXCVAR_DEFINE_BOOL(fable2_late_tick_threads, false, "Fable II",
+                    "With each late tick logged, the threads running and ready when its sleep came back late and at the "
+                    "next wait");
 REXCVAR_DEFINE_BOOL(fable2_render_time_stats, false, "Fable II",
                     "Log the render time the draws are asked for: its advance a second and its steps, every 5 s");
 REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",
@@ -65,6 +68,10 @@ extern "C" void __imp__sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base);
 namespace {
 
 using Clock = std::chrono::steady_clock;
+
+namespace fable2 {
+std::string ThreadSnapshot();
+}
 
 std::atomic<uint64_t> g_results{0}, g_not_ready{0}, g_wait_ns{0};
 std::atomic<int64_t> g_stats_since{0};
@@ -158,6 +165,7 @@ bool g_has_last_tick = false;
 Clock::time_point g_last_due{}, g_last_return{}, g_last_call{};
 int64_t g_last_sleep_ns = -1;
 uint32_t g_late_logged = 0;
+std::string g_wake_snapshot;
 uint64_t g_late_count = 0, g_late_ns = 0, g_late_most_ns = 0, g_late_over_ms = 0;
 std::atomic<int64_t> g_tick_since{0};
 
@@ -185,8 +193,13 @@ void CountTicks(uint32_t last_tick) {
                     std::chrono::duration<double, std::milli>(g_last_return - g_last_call).count(),
                     g_last_sleep_ns < 0 ? std::string("yielded")
                                         : "slept, asked " + std::to_string(g_last_sleep_ns / 1000) + " us");
+        if (REXCVAR_GET(fable2_late_tick_threads))
+          REXLOG_INFO("Fable II: tick {} threads: at the late wake: {}; at the next wait: {}", last_tick,
+                      g_wake_snapshot.empty() ? std::string("no late wake") : g_wake_snapshot,
+                      fable2::ThreadSnapshot());
       }
     }
+    g_wake_snapshot.clear();
   }
   g_last_tick = last_tick;
   g_has_last_tick = true;
@@ -217,6 +230,9 @@ bool SleepToTick(const PPCContext& ctx) {
   const auto start = Clock::now();
   if (!any360::sys::PreciseSleep(sleep)) return false;
   g_last_sleep_ns = std::chrono::nanoseconds(sleep).count();
+  if (REXCVAR_GET(fable2_late_tick_threads) && g_late_logged < 40 &&
+      Clock::now() - start > sleep + std::chrono::milliseconds(5))
+    g_wake_snapshot = fable2::ThreadSnapshot();
   g_tick_sleeps.fetch_add(1, std::memory_order_relaxed);
   g_tick_slept_ns.fetch_add(uint64_t(std::chrono::nanoseconds(Clock::now() - start).count()),
                             std::memory_order_relaxed);

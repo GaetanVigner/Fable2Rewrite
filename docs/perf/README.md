@@ -143,3 +143,27 @@ the native, then the game's code, on a surface the GPU writes; it stays off unti
 code before and after the native gives 0. Its time: 0.055 ms a call native against 0.297 ms. A diagnostic profile
 on the same build (60 s from 200 s): 1.51 cores against 1.68 on 0.1.1143; Lionhead's audio filter 1.8 s against
 10.2 s; the largest now are the driver (8.7 s) and `VulkanRenderer::Draw` (6.4 s).
+
+## 2026-12-24: HDR histogram verify (game, native, game) and the game loop's tick wait
+
+Build out/build-1204 at 7f39d8a, Any360 0.1.1204, untimed minimized launches of 300 s on the route.
+
+HDR histogram (822AA628), `--fable2_hdr_histogram_verify=true` on lot G: 5581 calls, 5581 verified, 0 different; in
+1 call the game's two runs differed (the GPU writes the luminance surface during the call, a race the game's own
+code reads too; it explains the one difference of the first verify). 7.8 ms native against 53 ms the game's in
+each 5 s (6.8x). Now on by default.
+
+Game loop tick wait (`--fable2_tick_wait`, src/frame_waits.cpp): one launch each way on each lot,
+`--fable2_wait_stats=true` in both; play window from 200 s (10 periods of 5 s):
+
+| | FPS | 10% low | 1% low | CPU (% of a core) | yields a second | a tick's start after its time | over 1 ms | ticks late |
+|---|---|---|---|---|---|---|---|---|
+| lot R, off | 13.2 | 12.8 | 11.3 | 102 | 1414689 | 0.243 ms | 87 | 3 |
+| lot R, on | 13.2 | 12.5 | 11.1 | 60 | 114838 | 0.150 ms | 103 | 2 |
+| lot G, off | 30.0 | 29.2 | 27.8 | 140 | 1277894 | 0.343 ms | 122 | 0 |
+| lot G, on | 30.0 | 29.2 | 28.0 | 89 | 119831 | 0.078 ms | 50 | 3 |
+
+The loop ran 30 ticks a second in all four, one tick between two waits but for 6 to 9 in each whole run. On, it
+sleeps 30 times a second, about 800 ms a second, and about half a core less is spent; ticks start later than due
+by less on average. One launch each, untimed: a trend. It stays off until a timed A/B shows the lows unchanged.
+Logs: F:/Crackdown/scratch/port-fable-2/tick-{R,G}-{off,on}.log, verify-hdr.log.

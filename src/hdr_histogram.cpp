@@ -8,10 +8,10 @@
 // bins, the mean, the last bin used, the exposure and those bins' numbers.
 // Each range is read in blocks of 16 floats (the last block whole, as the game reads it). A float is clamped to
 // [the low clamp, N * the bin width], times 1 / the bin width, and converted with saturation (vctsxs) to its bin.
-// --fable2_hdr_histogram=true runs it natively (off until verified); --fable2_hdr_histogram_verify runs the game's
-// code, the native, then the game's code again on the same arguments and compares the result's 8244 bytes: the
-// native differs only when it matches neither run of the game's (the GPU may write the surface between them).
-// The counts are logged every 5 s.
+// --fable2_hdr_histogram (on by default; its verify: 0 different over 5581 calls) runs it natively;
+// --fable2_hdr_histogram_verify runs the game's code, the native, then the game's code again on the same arguments
+// and compares the result's 8244 bytes: the native differs only when it matches neither run of the game's (the GPU
+// may write the surface between them). The counts are logged every 5 s.
 #include <rex/cvar.h>
 #include <rex/logging.h>
 #include <rex/ppc/intrinsics.h>
@@ -26,7 +26,7 @@
 #include "any360/host/rexglue.h"
 #include "any360/host/xdk_natives.h"
 
-REXCVAR_DEFINE_BOOL(fable2_hdr_histogram, false, "Fable II", "The HDR luminance histogram in native code");
+REXCVAR_DEFINE_BOOL(fable2_hdr_histogram, true, "Fable II", "The HDR luminance histogram in native code");
 REXCVAR_DEFINE_BOOL(fable2_hdr_histogram_verify, false, "Fable II",
                     "Run the HDR luminance histogram both ways and compare the results");
 

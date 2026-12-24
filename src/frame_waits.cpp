@@ -35,6 +35,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -324,7 +325,7 @@ extern "C" void sub_822943E8(PPCContext& __restrict ctx, uint8_t* base) {
 namespace {
 
 double g_last_render_time = 0.0, g_render_advance = 0.0, g_render_step_min = 1e9, g_render_step_max = 0.0;
-uint64_t g_render_frames = 0;
+uint64_t g_render_frames = 0, g_render_back = 0, g_render_one_tick = 0;
 bool g_has_render_time = false;
 Clock::time_point g_render_since{};
 
@@ -336,6 +337,8 @@ void CountRenderTime(double time) {
     g_render_step_min = std::min(g_render_step_min, step);
     g_render_step_max = std::max(g_render_step_max, step);
     ++g_render_frames;
+    g_render_back += step < 0.0;
+    g_render_one_tick += std::abs(step - 1.0 / 30.0) < 1e-5;
   } else {
     g_render_since = now;
   }
@@ -343,8 +346,11 @@ void CountRenderTime(double time) {
   g_has_render_time = true;
   const double seconds = std::chrono::duration<double>(now - g_render_since).count();
   if (seconds < 5.0) return;
-  REXLOG_INFO("Fable II: render time {:.3f} s a second over {:.1f} frames a second; a frame's step {:.2f} to {:.2f} ms",
-              g_render_advance / seconds, g_render_frames / seconds, g_render_step_min * 1e3, g_render_step_max * 1e3);
+  REXLOG_INFO("Fable II: render time {:.3f} s a second over {:.1f} frames a second; a frame's step {:.2f} to {:.2f} ms; "
+              "{} frames drawn for an earlier time than the frame before, {} one tick (33.33 ms) after it",
+              g_render_advance / seconds, g_render_frames / seconds, g_render_step_min * 1e3, g_render_step_max * 1e3,
+              g_render_back, g_render_one_tick);
+  g_render_back = g_render_one_tick = 0;
   g_render_advance = 0.0;
   g_render_step_min = 1e9;
   g_render_step_max = 0.0;

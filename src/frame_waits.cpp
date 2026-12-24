@@ -38,6 +38,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <thread>
 
@@ -170,6 +171,7 @@ bool g_has_last_tick = false;
 Clock::time_point g_last_due{}, g_last_return{}, g_last_call{};
 int64_t g_last_sleep_ns = -1;
 uint32_t g_late_logged = 0;
+std::mutex g_wake_mutex;
 std::string g_wake_snapshot;
 uint64_t g_late_count = 0, g_late_ns = 0, g_late_most_ns = 0, g_late_over_ms = 0;
 std::atomic<int64_t> g_tick_since{0};
@@ -198,12 +200,15 @@ void CountTicks(uint32_t last_tick) {
                     std::chrono::duration<double, std::milli>(g_last_return - g_last_call).count(),
                     g_last_sleep_ns < 0 ? std::string("yielded")
                                         : "slept, asked " + std::to_string(g_last_sleep_ns / 1000) + " us");
-        if (REXCVAR_GET(fable2_late_tick_threads))
-          REXLOG_INFO("Fable II: tick {} threads: at the late wake: {}; at the next wait: {}", last_tick,
-                      g_wake_snapshot.empty() ? std::string("no late wake") : g_wake_snapshot,
+        if (REXCVAR_GET(fable2_late_tick_threads)) {
+          std::lock_guard<std::mutex> lock(g_wake_mutex);
+          REXLOG_INFO("Fable II: tick {} threads: just after the late wake: {}; at the next wait: {}", last_tick,
+                      g_wake_snapshot.empty() ? std::string("no late wake, or not read yet") : g_wake_snapshot,
                       fable2::ThreadSnapshot());
+        }
       }
     }
+    std::lock_guard<std::mutex> lock(g_wake_mutex);
     g_wake_snapshot.clear();
   }
   g_last_tick = last_tick;
@@ -245,10 +250,15 @@ bool SleepToTick(const PPCContext& ctx) {
       .fetch_add(1, std::memory_order_relaxed);
   g_last_sleep_ns = std::chrono::nanoseconds(sleep).count();
   if (threads && g_late_logged < 40 && over > std::chrono::milliseconds(5)) {
-    char memory[96];
-    std::snprintf(memory, sizeof(memory), "; %llu page faults in the sleep, %.1f GB free",
-                  static_cast<unsigned long long>(fable2::ProcessPageFaults() - faults), fable2::FreeMemoryGB());
-    g_wake_snapshot = fable2::ThreadSnapshot() + memory;
+    const uint64_t faulted = fable2::ProcessPageFaults() - faults;
+    std::thread([faulted] {
+      char memory[96];
+      std::snprintf(memory, sizeof(memory), "; %llu page faults in the sleep, %.1f GB free",
+                    static_cast<unsigned long long>(faulted), fable2::FreeMemoryGB());
+      std::string text = fable2::ThreadSnapshot() + memory;
+      std::lock_guard<std::mutex> lock(g_wake_mutex);
+      g_wake_snapshot = std::move(text);
+    }).detach();
   }
   g_tick_sleeps.fetch_add(1, std::memory_order_relaxed);
   g_tick_slept_ns.fetch_add(uint64_t(std::chrono::nanoseconds(Clock::now() - start).count()),

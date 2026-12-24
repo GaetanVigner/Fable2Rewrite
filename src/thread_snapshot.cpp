@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -34,6 +35,8 @@ using QueryFn = LONG(NTAPI*)(ULONG, PVOID, ULONG, PULONG);
 std::string ThreadSnapshot() {
   static const auto query =
       reinterpret_cast<QueryFn>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQuerySystemInformation"));
+  static std::mutex mutex;
+  std::lock_guard<std::mutex> lock(mutex);
   static std::vector<uint8_t> buffer(4 << 20);
   if (!query) return "no snapshot";
   ULONG size = 0;

@@ -206,3 +206,12 @@ between neighbours 13-16 and even (the child walking). The input replay steps on
 60 FPS it plays the route twice as fast against the game's ticks: the shots match at 215 s and part after; this
 route cannot compare the two intervals in a timed A/B. Logs: F:/Crackdown/scratch/port-fable-2/interval-{0,1}.log,
 iv0/, iv1/, burst-sheet-iv1.png, iv-compare.png.
+
+Interval check (2026-12-24, 0.1.1242 + 2091707, lot G, 60 Hz vsync, untimed, `--fable2_input_stats=true`): interval
+2 twice, interval 1 once. Controller reads (sub_822B2D60, the game's one XamInputGetState call) are the same in all
+three: one host thread, 60 a second, from 822B3890 30.0 a second (once per tick) and from 822B3718 and 822BA4C8 15.0
+each, at interval 2 as at 1. Input is read on the game loop's ticks, not per drawn frame. The shots do not decide
+anything: launch-b.ps1 waits 3 s after each shot, so shots asked a second apart are taken seconds apart, and the two
+interval 2 launches already part from each other by the second shot (mean difference 57 of 255, as against
+interval 1). Whether the render thread eases the camera on elapsed time or by a fixed step a frame stays open: it
+needs the camera's angle logged. Logs: F:/Crackdown/scratch/port-fable-2/interval-{0-a,0-b,1-a}.log, iv-compare3.png.

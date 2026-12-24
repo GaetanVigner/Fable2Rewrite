@@ -9,27 +9,34 @@
 //
 // The fixed-step game loop (sub_82276C30) yields (sub_82CBD098, NtYieldExecution) while no tick is due.
 // --fable2_tick_sleep_us: 0 yields as the game does, N sleeps N microseconds there instead.
+// --fable2_tick_wait sleeps there until shortly before the next tick is due, then lets the loop read the time
+// itself (off until verified). The loop holds its tick state in registers at that call: f31 the seconds since the
+// time base, f26 those at its start, f25 its ticks a second, r23 the tick it started from and r28 the last tick
+// run; the next tick is due once f31 >= f26 + (r28 + 1 - r23) / f25. It sleeps (any360::sys::PreciseSleep) to
+// kTickMargin before that, and only when at least kTickMargin + kTickMinSleep is left; otherwise it yields.
+// With --fable2_wait_stats the ticks between two waits are counted either way (more than one: ticks run late),
+// and so is each tick's lateness: the return of the last wait before it, after the time it was due.
 //
 // --fable2_wait_stats logs, every 5 s, the results read, the tries that found them not ready, and the time spent
 // waiting for them.
 #include <rex/cvar.h>
 #include <rex/logging.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstring>
 #include <thread>
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
 #include "any360/host/rexglue.h"
+#include "any360/sys/spin_pacer.h"
 
 REXCVAR_DEFINE_INT32(fable2_query_wait, 2, "Fable II",
                      "Occlusion result wait: 0 spins (the game's own), 1 yields, 2 (default) sleeps on the GPU's progress");
 REXCVAR_DEFINE_INT32(fable2_tick_sleep_us, 0, "Fable II",
                      "Game loop between two ticks: 0 yields (the game's own), N sleeps N microseconds");
+REXCVAR_DEFINE_BOOL(fable2_tick_wait, false, "Fable II",
+                    "Game loop between two ticks: sleep until shortly before the next tick is due");
 REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",
                     "Log the occlusion results read and the time waited for them every 5 s");
 
@@ -58,19 +65,8 @@ void LogStats() {
 }
 
 void SleepMicroseconds(int us) {
-#ifdef _WIN32
-  thread_local HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
-                                                     TIMER_ALL_ACCESS);
-  if (timer) {
-    LARGE_INTEGER due;
-    due.QuadPart = -int64_t(us) * 10;
-    if (SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) {
-      WaitForSingleObject(timer, INFINITE);
-      return;
-    }
-  }
-#endif
-  std::this_thread::sleep_for(std::chrono::microseconds(us));
+  if (!any360::sys::PreciseSleep(std::chrono::microseconds(us)))
+    std::this_thread::sleep_for(std::chrono::microseconds(us));
 }
 
 uint32_t LoadU32(const uint8_t* base, uint32_t address) {
@@ -132,12 +128,90 @@ extern "C" void sub_8220BDD8(PPCContext& __restrict ctx, uint8_t* base) {
   }
 }
 
+namespace {
+
+constexpr auto kTickMargin = std::chrono::microseconds(2000), kTickMinSleep = std::chrono::microseconds(500);
+
+std::atomic<uint64_t> g_tick_waits{0}, g_tick_sleeps{0}, g_tick_slept_ns{0}, g_ticks_one{0}, g_ticks_late{0};
+std::atomic<uint32_t> g_ticks_most{0};
+uint32_t g_last_tick = 0;
+bool g_has_last_tick = false;
+Clock::time_point g_last_due{}, g_last_return{};
+uint64_t g_late_count = 0, g_late_ns = 0, g_late_most_ns = 0, g_late_over_ms = 0;
+std::atomic<int64_t> g_tick_since{0};
+
+double TickDue(const PPCContext& ctx) {
+  return ctx.f26.f64 + (double(int32_t(ctx.r28.u32)) + 1.0 - double(int32_t(ctx.r23.u32))) / ctx.f25.f64;
+}
+
+void CountTicks(uint32_t last_tick) {
+  g_tick_waits.fetch_add(1, std::memory_order_relaxed);
+  if (g_has_last_tick && last_tick != g_last_tick) {
+    const uint32_t ran = last_tick - g_last_tick;
+    (ran == 1 ? g_ticks_one : g_ticks_late).fetch_add(1, std::memory_order_relaxed);
+    if (ran > g_ticks_most.load(std::memory_order_relaxed)) g_ticks_most.store(ran, std::memory_order_relaxed);
+    const int64_t late = std::chrono::nanoseconds(g_last_return - g_last_due).count();
+    if (ran == 1 && late >= 0) {
+      ++g_late_count;
+      g_late_ns += uint64_t(late);
+      g_late_most_ns = std::max<uint64_t>(g_late_most_ns, uint64_t(late));
+      if (late > 1000000) ++g_late_over_ms;
+    }
+  }
+  g_last_tick = last_tick;
+  g_has_last_tick = true;
+  const int64_t now = Clock::now().time_since_epoch().count();
+  int64_t since = g_tick_since.load(std::memory_order_relaxed);
+  if (since == 0) {
+    g_tick_since.compare_exchange_strong(since, now);
+    return;
+  }
+  const double seconds = std::chrono::duration<double>(Clock::duration(now - since)).count();
+  if (seconds < 5.0 || !g_tick_since.compare_exchange_strong(since, now)) return;
+  REXLOG_INFO("Fable II: game loop {:.0f} waits a second, {:.0f} slept ({:.1f} ms a second); ticks between two "
+              "waits: one {}, more {} (most {}); a tick's start after its time: {:.3f} ms on average, {:.3f} ms "
+              "the most, {} over 1 ms",
+              g_tick_waits.exchange(0) / seconds, g_tick_sleeps.exchange(0) / seconds,
+              g_tick_slept_ns.exchange(0) / 1e6 / seconds, g_ticks_one.exchange(0), g_ticks_late.exchange(0),
+              g_ticks_most.exchange(0), g_late_count ? g_late_ns / 1e6 / double(g_late_count) : 0.0,
+              g_late_most_ns / 1e6, g_late_over_ms);
+  g_late_count = g_late_ns = g_late_most_ns = g_late_over_ms = 0;
+}
+
+// True: slept until kTickMargin before the next tick.
+bool SleepToTick(const PPCContext& ctx) {
+  const double left = TickDue(ctx) - ctx.f31.f64;
+  if (!(left > 0.0) || left > 1.0) return false;
+  const auto sleep = std::chrono::nanoseconds(int64_t(left * 1e9)) - kTickMargin;
+  if (sleep < kTickMinSleep) return false;
+  const auto start = Clock::now();
+  if (!any360::sys::PreciseSleep(sleep)) return false;
+  g_tick_sleeps.fetch_add(1, std::memory_order_relaxed);
+  g_tick_slept_ns.fetch_add(uint64_t(std::chrono::nanoseconds(Clock::now() - start).count()),
+                            std::memory_order_relaxed);
+  return true;
+}
+
+}  // namespace
+
 extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
-  const int us = REXCVAR_GET(fable2_tick_sleep_us);
-  if (us <= 0 || ctx.lr != 0x8227720C) {
+  if (ctx.lr != 0x8227720C) {
     __imp__sub_82CBD098(ctx, base);
     return;
   }
-  SleepMicroseconds(us);
-  ctx.r3.u64 = 1;
+  const bool count = REXCVAR_GET(fable2_tick_wait) || REXCVAR_GET(fable2_wait_stats);
+  if (count) {
+    CountTicks(ctx.r28.u32);
+    const double left = TickDue(ctx) - ctx.f31.f64;
+    g_last_due = Clock::now() + std::chrono::nanoseconds(int64_t(std::clamp(left, -1.0, 1.0) * 1e9));
+  }
+  if (REXCVAR_GET(fable2_tick_wait) && SleepToTick(ctx)) {
+    ctx.r3.u64 = 1;
+  } else if (const int us = REXCVAR_GET(fable2_tick_sleep_us); us > 0) {
+    SleepMicroseconds(us);
+    ctx.r3.u64 = 1;
+  } else {
+    __imp__sub_82CBD098(ctx, base);
+  }
+  if (count) g_last_return = Clock::now();
 }

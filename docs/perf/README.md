@@ -169,3 +169,12 @@ game presents every second vblank, so lot G sat at its 30 FPS cap and measured C
 sleeps 30 times a second, about 800 ms a second, and about half a core less is spent; ticks start later than due
 by less on average. One launch each, untimed: a trend. It stays off until a timed A/B shows the lows unchanged.
 Logs: F:/Crackdown/scratch/port-fable-2/tick-{R,G}-{off,on}.log, verify-hdr.log.
+
+Frames above 30 a second (2026-12-24, one untimed launch on lot G, uncapped: `--vsync=false
+--any360_gpu_vblank_hz=1000`, `--fable2_frame_stats=true`, play window from 200 s): Any360 counted 80 to 150 FPS
+while the render thread took a new frame from the game loop's ring 30.0 times a second and the same one again 0
+times (the counter at 822943E8, lr 0x822E065C). So the render thread draws several presents for each frame of the
+game loop without taking the ring again. A burst of 12 consecutive presents at 250 s (Any360's `.burst`) has 12
+different images: the camera moves on every one, the mean pixel difference between neighbours falls from 33 to 12
+as the camera eases. The frames above 30 are drawn with a new camera, not repeated. At 60 Hz with vsync the game's
+own two-vblank wait holds it at 30. Log: F:/Crackdown/scratch/port-fable-2/frames-G.log, burst-sheet.png.

@@ -248,3 +248,7 @@ another session loaded the CPU during it): guest yield FPS 13.6 (median 13.1), 1
 frame in dips +1.98. Pacer sleeps that ended at a wait's end: 83 of 1576 (5.3%) and 68 of 1227 (5.5%), against 38 of
 106 before the fix. Tick sleeps over 5-20 ms: 866 and 825; over 20 ms: 17 and 36. No difference, so
 `--fable2_tick_host_yield` now defaults to false (the guest's own yield); the flag stays for comparison.
+Both sides ran on the fixed version, so this shows the two paths equal, not what the fix gained in FPS over the version
+before it; the gain shown is the pacer's own count (36% of its sleeps ended at a wait's end before, 5% now on both
+paths). Overruns over 20 ms, 17 against 36, are too few to judge; kept in case they come back. The flag goes once a
+later version confirms it.

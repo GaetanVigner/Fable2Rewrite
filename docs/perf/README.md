@@ -178,3 +178,16 @@ game loop without taking the ring again. A burst of 12 consecutive presents at 2
 different images: the camera moves on every one, the mean pixel difference between neighbours falls from 33 to 12
 as the camera eases. The frames above 30 are drawn with a new camera, not repeated. At 60 Hz with vsync the game's
 own two-vblank wait holds it at 30. Log: F:/Crackdown/scratch/port-fable-2/frames-G.log, burst-sheet.png.
+
+Game loop tick wait, timed A/B (2026-12-24 08:30-09:30, lot R, 5+5 alternating launches of 360 s, the 03:22 build
+copied to out/build-1204-tick, `--fable2_wait_stats=true` in both, builds paused):
+
+| | FPS | 10% low | 1% low | dips 1% low | CPU (% of a core) | GPU % | a tick's start after its time | over 1 ms a launch | the most |
+|---|---|---|---|---|---|---|---|---|---|
+| off | 13.6 | 13.0 | 11.4 | 9.9 | 103 | 94 | 0.38 ms | 153-238 | 10.8-29.3 ms |
+| on | 13.6 | 13.0 | 11.5 | 10.1 | 61 | 94 | 0.24 ms | 83-94 | 29.4-31.8 ms |
+
+Launch-means z (5 against 5, at most 2.61): FPS -0.12, 10% low +0.42, 1% low -0.58, dips 1% low -1.67, slowest
+frame +0.10: no difference in frames. CPU 42 points of a core less. Ticks start late by less on average and half as
+often by over 1 ms, but every launch on has one tick about 30 ms late (off: 11 to 29 ms), not yet explained.
+Logs: F:/Crackdown/scratch/port-fable-2/ab-20261224-0830-R.

@@ -19,8 +19,8 @@
 // again only when the game's value falls more than a second behind it (a reset of the game's clock; with presents
 // faster than the vblank the game's own value runs ahead, which is what this replaces). --fable2_game_immediate
 // (only with it) makes the device with vsync off, so presents are not held to the vblank (D3DPRESENT_INTERVAL_IMMEDIATE,
-// N = 1). Both are on by default: Fable II renders uncapped; --fable2_game_immediate=false gives back the game's
-// interval (and --fable2_game_interval), --fable2_host_clock=false the game's own clock.
+// N = 1). Both are on by default: Fable II renders uncapped; --fable2_game_interval=1 to 3 presents at that interval
+// instead, --fable2_game_immediate=false at the game's own (2), --fable2_host_clock=false keeps the game's clock.
 #include <rex/cvar.h>
 #include <rex/logging.h>
 
@@ -104,7 +104,7 @@ extern "C" void sub_82B69978(PPCContext& __restrict ctx, uint8_t* base) {
     StoreU32(base, settings + 32, uint32_t(interval));
     base[settings + 25] = 1;
   }
-  if (REXCVAR_GET(fable2_game_immediate)) {
+  if (REXCVAR_GET(fable2_game_immediate) && !(interval >= 1 && interval <= 3)) {
     if (REXCVAR_GET(fable2_host_clock)) {
       base[settings + 25] = 0;
       REXLOG_INFO("Fable II: the game's device presents immediately (vsync off), its frame time on the host's clock");

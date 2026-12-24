@@ -191,3 +191,18 @@ Launch-means z (5 against 5, at most 2.61): FPS -0.12, 10% low +0.42, 1% low -0.
 frame +0.10: no difference in frames. CPU 42 points of a core less. Ticks start late by less on average and half as
 often by over 1 ms, but every launch on has one tick about 30 ms late (off: 11 to 29 ms), not yet explained.
 Logs: F:/Crackdown/scratch/port-fable-2/ab-20261224-0830-R.
+
+Present interval (`--fable2_present_interval`, src/present_interval.cpp; 2026-12-24, Any360 0.1.1242, lot G, 60 Hz
+with vsync, one untimed launch each, play window from 200 s, `--fable2_frame_stats=true --fable2_wait_stats=true`):
+
+| interval | FPS | 10% low | 1% low (lowest period) | slowest frame | CPU (% of a core) |
+|---|---|---|---|---|---|
+| 0 (the game's: 2 vblanks, logged as 0x2) | 30.0 | 29.3 | 24.5 (20.9) | 53.7 ms | 117 |
+| 1 | 60.0 | 56.4 | 36.4 (30.0) | 55.9 ms | 155 |
+
+The game loop runs 30 ticks a second in both and the render thread takes 30 new frames a second; at interval 1 the
+other 30 are drawn with a new camera. A burst of 12 consecutive presents at 250 s: all differ, the mean difference
+between neighbours 13-16 and even (the child walking). The input replay steps on the title's presented frames, so at
+60 FPS it plays the route twice as fast against the game's ticks: the shots match at 215 s and part after; this
+route cannot compare the two intervals in a timed A/B. Logs: F:/Crackdown/scratch/port-fable-2/interval-{0,1}.log,
+iv0/, iv1/, burst-sheet-iv1.png, iv-compare.png.

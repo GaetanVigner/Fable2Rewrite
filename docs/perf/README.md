@@ -215,3 +215,9 @@ anything: launch-b.ps1 waits 3 s after each shot, so shots asked a second apart 
 interval 2 launches already part from each other by the second shot (mean difference 57 of 255, as against
 interval 1). Whether the render thread eases the camera on elapsed time or by a fixed step a frame stays open: it
 needs the camera's angle logged. Logs: F:/Crackdown/scratch/port-fable-2/interval-{0-a,0-b,1-a}.log, iv-compare3.png.
+
+D3dBufferAppend 82B93150 proven (2026-12-24): D3D self-test, case FableBufferAppend (src/d3d_cases.cpp), 3000 calls,
+0 declined, 0 different, median 21.3 ns original against 11.3 ns native (1.89x). Build fable2-1299b (Any360 0.1.1306,
+lot G, slice 100 ms); the self-test was started by a test-only trigger on BlendEnable 821DC600 (local branch
+selftest/fable2-1299-trigger, never pushed, dropped after the run) until Any360's landing 3 starts it from the D3D
+state setters. Log: F:/Crackdown/scratch/port-fable-2/selftest-1299.log.

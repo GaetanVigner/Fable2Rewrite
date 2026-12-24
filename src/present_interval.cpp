@@ -17,8 +17,9 @@
 // sub_82B89960: the base is the QueryPerformanceCounter time of a recorded vblank, which moves at every vblank); the
 // override keeps the game's value at its first call and adds the host's time since, never going back, and anchors
 // again only when the game's value falls more than a second behind it (a reset of the game's clock; with presents
-// faster than the vblank the game's own value runs ahead, which is what this replaces). --fable2_game_immediate (only with it) makes the device with vsync off, so presents are not held
-// to the vblank (D3DPRESENT_INTERVAL_IMMEDIATE, N = 1).
+// faster than the vblank the game's own value runs ahead, which is what this replaces). --fable2_game_immediate
+// (only with it) makes the device with vsync off, so presents are not held to the vblank (D3DPRESENT_INTERVAL_IMMEDIATE,
+// N = 1).
 #include <rex/cvar.h>
 #include <rex/logging.h>
 

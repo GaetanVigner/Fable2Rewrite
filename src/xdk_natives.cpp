@@ -51,6 +51,10 @@ static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82CA5FF0{0x832EF
 ANY360_XDK_BIND_WITH(82CA5FF0, CrtParseNative, &kParse_82CA5FF0)   // strtol core
 static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82CA62E0{0x832EF368, false, 3, 4, 5, -1, 0u, 0u, 23};
 ANY360_XDK_BIND_WITH(82CA62E0, CrtParseNative, &kParse_82CA62E0)   // strtol 1.6-2.7x
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82CA6300{0x832EF368, false, 3, 4, 5, -1, 0u, 1u, 23};
+ANY360_XDK_BIND_WITH(82CA6300, CrtParseNative, &kParse_82CA6300)   // strtoul
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82D519A8{0x832EF368, false, 3, -1, -1, -1, 0u, 1u, 23};
+ANY360_XDK_BIND_WITH(82D519A8, CrtParseNative, &kParse_82D519A8)   // strtoul(string, null, 0)
 // XAPI
 ANY360_XDK_BIND(82CC1C70, XapiGetLastError)          // 1.17-1.20x
 ANY360_XDK_BIND(82CC1C20, XapiSetLastError)          // 1.18-1.21x

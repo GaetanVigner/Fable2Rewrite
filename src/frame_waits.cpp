@@ -17,6 +17,10 @@
 // With --fable2_wait_stats the ticks between two waits are counted either way (more than one: ticks run late),
 // and so is each tick's lateness: the return of the last wait before it, after the time it was due.
 //
+// The render thread (sub_822E0508) takes, once a frame drawn, the newest frame the game loop published into a ring
+// (sub_822943E8 at 0x822E065C: the ring's +64, the slot before its write position +24). --fable2_frame_stats logs,
+// every 5 s, the frames drawn on a slot new since the last frame and those drawn again on the same slot.
+//
 // --fable2_wait_stats logs, every 5 s, the results read, the tries that found them not ready, and the time spent
 // waiting for them.
 #include <rex/cvar.h>
@@ -37,11 +41,14 @@ REXCVAR_DEFINE_INT32(fable2_tick_sleep_us, 0, "Fable II",
                      "Game loop between two ticks: 0 yields (the game's own), N sleeps N microseconds");
 REXCVAR_DEFINE_BOOL(fable2_tick_wait, false, "Fable II",
                     "Game loop between two ticks: sleep until shortly before the next tick is due");
+REXCVAR_DEFINE_BOOL(fable2_frame_stats, false, "Fable II",
+                    "Log the frames drawn on a new frame of the game loop and those drawn again on the same one");
 REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",
                     "Log the occlusion results read and the time waited for them every 5 s");
 
 extern "C" void sub_8220BE78(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_822943E8(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -214,4 +221,37 @@ extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
     __imp__sub_82CBD098(ctx, base);
   }
   if (count) g_last_return = Clock::now();
+}
+
+namespace {
+
+std::atomic<uint64_t> g_frames_new{0}, g_frames_again{0};
+uint32_t g_last_ring = 0, g_last_slot = 0;
+bool g_has_slot = false;
+std::atomic<int64_t> g_frames_since{0};
+
+void CountFrame(uint32_t ring, uint32_t slot) {
+  const bool again = g_has_slot && ring == g_last_ring && slot == g_last_slot;
+  (again ? g_frames_again : g_frames_new).fetch_add(1, std::memory_order_relaxed);
+  g_last_ring = ring, g_last_slot = slot, g_has_slot = true;
+  const int64_t now = Clock::now().time_since_epoch().count();
+  int64_t since = g_frames_since.load(std::memory_order_relaxed);
+  if (since == 0) {
+    g_frames_since.compare_exchange_strong(since, now);
+    return;
+  }
+  const double seconds = std::chrono::duration<double>(Clock::duration(now - since)).count();
+  if (seconds < 5.0 || !g_frames_since.compare_exchange_strong(since, now)) return;
+  const uint64_t fresh = g_frames_new.exchange(0), repeated = g_frames_again.exchange(0);
+  REXLOG_INFO("Fable II: frames drawn {:.1f} a second on a new frame of the game loop, {:.1f} again on the same one",
+              fresh / seconds, repeated / seconds);
+}
+
+}  // namespace
+
+extern "C" void sub_822943E8(PPCContext& __restrict ctx, uint8_t* base) {
+  const bool count = ctx.lr == 0x822E065C && REXCVAR_GET(fable2_frame_stats);
+  const uint32_t ring = ctx.r3.u32;
+  __imp__sub_822943E8(ctx, base);
+  if (count) CountFrame(ring, LoadU32(base, ring + 64));
 }

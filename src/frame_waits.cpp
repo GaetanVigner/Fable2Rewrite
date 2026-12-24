@@ -30,6 +30,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <string>
 #include <thread>
 
 #include "any360/host/rexglue.h"
@@ -143,7 +144,9 @@ std::atomic<uint64_t> g_tick_waits{0}, g_tick_sleeps{0}, g_tick_slept_ns{0}, g_t
 std::atomic<uint32_t> g_ticks_most{0};
 uint32_t g_last_tick = 0;
 bool g_has_last_tick = false;
-Clock::time_point g_last_due{}, g_last_return{};
+Clock::time_point g_last_due{}, g_last_return{}, g_last_call{};
+int64_t g_last_sleep_ns = -1;
+uint32_t g_late_logged = 0;
 uint64_t g_late_count = 0, g_late_ns = 0, g_late_most_ns = 0, g_late_over_ms = 0;
 std::atomic<int64_t> g_tick_since{0};
 
@@ -163,6 +166,15 @@ void CountTicks(uint32_t last_tick) {
       g_late_ns += uint64_t(late);
       g_late_most_ns = std::max<uint64_t>(g_late_most_ns, uint64_t(late));
       if (late > 1000000) ++g_late_over_ms;
+      if (late > 20000000 && g_late_logged < 40) {
+        ++g_late_logged;
+        REXLOG_INFO("Fable II: tick {} started {:.1f} ms after its time; its last wait was called {:.1f} ms before "
+                    "the time and returned after {:.1f} ms ({})",
+                    last_tick, late / 1e6, std::chrono::duration<double, std::milli>(g_last_due - g_last_call).count(),
+                    std::chrono::duration<double, std::milli>(g_last_return - g_last_call).count(),
+                    g_last_sleep_ns < 0 ? std::string("yielded")
+                                        : "slept, asked " + std::to_string(g_last_sleep_ns / 1000) + " us");
+      }
     }
   }
   g_last_tick = last_tick;
@@ -193,6 +205,7 @@ bool SleepToTick(const PPCContext& ctx) {
   if (sleep < kTickMinSleep) return false;
   const auto start = Clock::now();
   if (!any360::sys::PreciseSleep(sleep)) return false;
+  g_last_sleep_ns = std::chrono::nanoseconds(sleep).count();
   g_tick_sleeps.fetch_add(1, std::memory_order_relaxed);
   g_tick_slept_ns.fetch_add(uint64_t(std::chrono::nanoseconds(Clock::now() - start).count()),
                             std::memory_order_relaxed);
@@ -210,7 +223,9 @@ extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
   if (count) {
     CountTicks(ctx.r28.u32);
     const double left = TickDue(ctx) - ctx.f31.f64;
-    g_last_due = Clock::now() + std::chrono::nanoseconds(int64_t(std::clamp(left, -1.0, 1.0) * 1e9));
+    g_last_call = Clock::now();
+    g_last_due = g_last_call + std::chrono::nanoseconds(int64_t(std::clamp(left, -1.0, 1.0) * 1e9));
+    g_last_sleep_ns = -1;
   }
   if (REXCVAR_GET(fable2_tick_wait) && SleepToTick(ctx)) {
     ctx.r3.u64 = 1;

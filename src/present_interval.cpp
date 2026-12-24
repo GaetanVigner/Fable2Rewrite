@@ -11,11 +11,23 @@
 // --fable2_game_interval sets that choice itself: sub_82B69978 (device creation) reads the game's video settings
 // (r3: +25 vsync, +32 the interval, 1 to 3) and keeps the interval at 83360190 for the clock, the render delay and
 // the present parameters. 0 leaves the game's own (2); 1 to 3 is written to +32 before the device is made, vsync on.
+//
+// --fable2_host_clock puts the game's frame time on the host's clock: sub_82B69FA0 returns base + (presents since the
+// base's + 1) * N / R (N at 83360190, R at 83360194, the base and the two counts in the frame it fills with
+// sub_82B89960: the base is the QueryPerformanceCounter time of a recorded vblank, which moves at every vblank); the
+// override keeps the game's value at its first call and adds the host's time since, never going back, and anchors
+// again only when the game's value falls more than a second behind it (a reset of the game's clock; with presents
+// faster than the vblank the game's own value runs ahead, which is what this replaces). --fable2_game_immediate (only with it) makes the device with vsync off, so presents are not held
+// to the vblank (D3DPRESENT_INTERVAL_IMMEDIATE, N = 1).
 #include <rex/cvar.h>
 #include <rex/logging.h>
 
 #include <atomic>
+#include <chrono>
+#include <cmath>
+#include <algorithm>
 #include <cstring>
+#include <mutex>
 #include <string>
 
 #include "any360/host/rexglue.h"
@@ -24,9 +36,14 @@ REXCVAR_DEFINE_INT32(fable2_present_interval, 0, "Fable II",
                      "Vblanks between two swaps: 0 the game's own (2), 1 to 3 that many");
 REXCVAR_DEFINE_INT32(fable2_game_interval, 0, "Fable II",
                      "The game's own presentation interval, set before its device is made: 0 its choice (2), 1 to 3");
+REXCVAR_DEFINE_BOOL(fable2_host_clock, false, "Fable II",
+                    "The game's frame time follows the host's clock instead of its presents times its interval");
+REXCVAR_DEFINE_BOOL(fable2_game_immediate, false, "Fable II",
+                    "With fable2_host_clock: the game's device presents without waiting for the vblank (measurement)");
 
 extern "C" void __imp__sub_82B9C7F8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82B69978(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -44,6 +61,15 @@ void StoreU32(uint8_t* base, uint32_t address, uint32_t value) {
   value = __builtin_bswap32(value);
   std::memcpy(base + address, &value, 4);
 }
+
+struct HostClock {
+  std::mutex mutex;
+  bool anchored = false;
+  double game_at_anchor = 0;
+  std::chrono::steady_clock::time_point host_at_anchor;
+  double last = 0;
+};
+HostClock g_clock;
 
 uint32_t DeviceValue(int interval) {
   return interval == 3 ? 4u : uint32_t(interval);
@@ -76,5 +102,38 @@ extern "C" void sub_82B69978(PPCContext& __restrict ctx, uint8_t* base) {
     StoreU32(base, settings + 32, uint32_t(interval));
     base[settings + 25] = 1;
   }
+  if (REXCVAR_GET(fable2_game_immediate)) {
+    if (REXCVAR_GET(fable2_host_clock)) {
+      base[settings + 25] = 0;
+      REXLOG_INFO("Fable II: the game's device presents immediately (vsync off), its frame time on the host's clock");
+    } else {
+      REXLOG_WARN("Fable II: fable2_game_immediate needs fable2_host_clock, left off");
+    }
+  }
   __imp__sub_82B69978(ctx, base);
+}
+
+extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(fable2_host_clock)) {
+    __imp__sub_82B69FA0(ctx, base);
+    return;
+  }
+  __imp__sub_82B69FA0(ctx, base);
+  const auto now = std::chrono::steady_clock::now();
+  const double game = ctx.f1.f64;
+  std::lock_guard<std::mutex> lock(g_clock.mutex);
+  double value = g_clock.game_at_anchor + std::chrono::duration<double>(now - g_clock.host_at_anchor).count();
+  if (!g_clock.anchored || game < value - 1.0) {
+    if (g_clock.anchored)
+      REXLOG_INFO("Fable II: host clock: the game's clock is at {:.3f} s, the host's at {:.3f} s, anchored again", game,
+                  value);
+    g_clock.anchored = true;
+    g_clock.game_at_anchor = game;
+    g_clock.host_at_anchor = now;
+    g_clock.last = std::min(g_clock.last, game);
+    value = game;
+  }
+  if (value < g_clock.last) value = g_clock.last;
+  g_clock.last = value;
+  ctx.f1.f64 = value;
 }

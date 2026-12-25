@@ -3,6 +3,7 @@
 #include <random>
 
 #include "any360/host/d3d_cases.h"
+#include "any360/host/d3d_draw.h"
 #include "any360/host/d3d_selftest.h"
 #include "any360/host/xdk_natives.h"
 
@@ -59,3 +60,8 @@ struct FableBufferAppend {
 }  // namespace any360::host::rexglue::d3d
 extern "C" void __imp__sub_82B93150(PPCContext& __restrict ctx, uint8_t* base);
 ANY360_D3D_CASE(buffer_append, "buffer append", __imp__sub_82B93150, FableBufferAppend);
+
+// D3D_LinkShaders (82B9D618) on its own, in this runtime's form.
+extern "C" void __imp__sub_82B9D618(PPCContext& __restrict ctx, uint8_t* base);
+ANY360_D3D_CASE(link_shaders, "D3D_LinkShaders", __imp__sub_82B9D618,
+                state::ShaderLinkWith<3, ::any360::host::rexglue::d3d_draw::kNoLinkByteUnread, 20, 9>);

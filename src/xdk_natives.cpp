@@ -5,6 +5,7 @@
 // binds (Any360's db/xdk.json).
 // The D3D state setters read the device's fields through this runtime's layout (d3d_layout.h, which the build writes from
 // Any360's titles/fable2/d3d_layout.json); one that reads a field the layout does not map stays unbound.
+#include "any360/host/d3d_draw.h"
 #include "any360/host/xdk_natives.h"
 #include "d3d_layout.h"
 
@@ -85,3 +86,8 @@ ANY360_XDK_BIND(821884C0, D3dState<::any360::host::rexglue::xdk::d3d_state::Fiel
 // Floor and ceil run natively by default (CrtFloorNative / CrtCeilNative are checked handlers).
 ANY360_XDK_BIND(8222C3E8, CrtFloorNative)   // floor 3.0x, every bit pattern 0 different
 ANY360_XDK_BIND(822955C0, CrtCeilNative)    // ceil 2.5x, every bit pattern 0 different
+
+// D3D_LinkShaders in Any360's d3d_draw, in this runtime's form (tools/d3d_link_shaders.py: arguments from r3, no
+// no-link byte tested, counts word +20, first output word 9); its own code when it declines. Proven by its self-test
+// case (d3d_cases.cpp, link_shaders).
+ANY360_D3D_BIND(82B9D618, LinkShadersWith<3, ::any360::host::rexglue::d3d_draw::kNoLinkByteUnread, 20, 9>)

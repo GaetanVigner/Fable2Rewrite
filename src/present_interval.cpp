@@ -169,7 +169,9 @@ extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
   const double game = ctx.f1.f64;
   const double time_base = TimeBaseSeconds(base);
   std::lock_guard<std::mutex> lock(g_clock.mutex);
-  const double before = g_clock.state.game_at_anchor + (host - g_clock.state.host_at_anchor);
+  const double before = g_clock.state.anchored
+                            ? g_clock.state.game_at_anchor + (host - g_clock.state.host_at_anchor)
+                            : game - REXCVAR_GET(fable2_host_clock_test_lag_ms) / 1000.0;
   fable2::HostClockAnchor anchor;
   const double value = fable2::HostClockRead(g_clock.state, game, host, time_base,
                                              REXCVAR_GET(fable2_host_clock_test_lag_ms) / 1000.0, true, &anchor);

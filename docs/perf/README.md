@@ -288,12 +288,17 @@ lane AB, 240-360 s a run): in play 50-93 FPS, 1% low 22-42, render time 1.000 s 
 without the switches. Isolation runs: build-dyn with both off and with both on, build-unc with both off, with both
 passed and with the defaults alone, all 30.0 new game frames a second.
 
-Known issue, the game loop runs late in some launches (3 of 13 runs), cause under investigation: in those runs the game
-loop gets 19-23 ticks a second instead of 30 and catches up in bursts of up to 33 ticks. The wait stats' loop clock line
-clears the host clock: the loop's time moves 1.000 s a second of host time, never stalls or jumps, and the loop does not
-read the game's clock (sub_82B69FA0). Seen with it in exactly those runs: Any360's spin pacer keeps its idle back-off on
-through play (2.3-7.9 s every 10 s, 0 in play in the 10 good runs; all runs back off while loading), the thread of the
-game loop yields 150k to 1.3 M times a second against about 100k (more than its tick wait's yields alone: another wait),
-and two of the tick wait's calls come up to 2 s apart. Whether the back-off is the cause or a consequence is not
-settled (runs with --any360_sys_idle_backoff=false to come). `--fable2_tick_wait --fable2_tick_host_yield` (both off by
-default) keeps the tick wait off the guest's yield.
+The late game loop of some launches (about 1 in 4), fixed 2026-12-25 (Fable2Rewrite 27cf7a5). The render thread
+(sub_8236C520 -> sub_822E0508) draws for the game's frame time (sub_82B69FA0) less a delay, and reads the game's updates
+from the command ring that sub_8222AC38 fills only up to that time; the updates are stamped from the title's time base
+((count - origin) / rate, 83496EC0 / 83496EC8; sub_82B89960 makes the game's clock on the same axis). The host clock
+anchored at the game's first read and moved forward again only when the game's value fell a second behind it: when that
+first read came early in loading, the clock stayed seconds behind the stamps for the whole run, the render thread read
+the updates late, the ring stayed full, the game thread yielded for room (sub_8222AC38, runs up to 1.7 s), the loading
+screen ran on at about 320 FPS and play started late. Not Any360's lock or its pacer: the device and section 834A5CE0
+were free in every long wait. Proven by forcing it (`--fable2_host_clock_test_lag_ms=4000`, off by default: bad on the
+old clock, loads normally on the fixed one). The clock is now held to the time base, forward only
+(`src/host_clock.h`, unit test `tests/host_clock_test.cpp`: 8 of 8, 4 fail without the hold). Asked time minus time
+base: -0.117 s with the fix, -0.115 to -0.140 s with both switches off (the game's own clock), 0.95 to 4.9 s behind
+before. 2 + 2 on lot G (Any360 0.1.1404, 150 s, PC freezes present): the same FPS and lows, about 315 FPS on the loading
+screen and 30 FPS (10% low 28, 1% low 18-23) in the opening scene, before and after.

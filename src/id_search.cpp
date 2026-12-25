@@ -113,3 +113,5 @@ extern "C" void sub_82284448(PPCContext& __restrict ctx, uint8_t* base) {
   }
   LogCounts();
 }
+// Recorded as a binding, so the verify report names it and coverage counts it.
+ANY360_XDK_BOUND(82284448, Fable2IdSearch)

@@ -301,3 +301,5 @@ extern "C" void sub_822AA628(PPCContext& __restrict ctx, uint8_t* base) {
   }
   LogCounts();
 }
+// Recorded as a binding, so the verify report names it and coverage counts it.
+ANY360_XDK_BOUND(822AA628, Fable2HdrHistogram)

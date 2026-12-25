@@ -115,7 +115,18 @@ extern "C" void sub_82B69978(PPCContext& __restrict ctx, uint8_t* base) {
   __imp__sub_82B69978(ctx, base);
 }
 
+namespace {
+std::atomic<uint64_t> g_game_clock_reads{0};
+}
+
+namespace fable2 {
+uint64_t GameClockReads() {
+  return g_game_clock_reads.load(std::memory_order_relaxed);
+}
+}  // namespace fable2
+
 extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
+  g_game_clock_reads.fetch_add(1, std::memory_order_relaxed);
   if (!REXCVAR_GET(fable2_host_clock)) {
     __imp__sub_82B69FA0(ctx, base);
     return;

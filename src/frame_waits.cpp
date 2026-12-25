@@ -19,6 +19,8 @@
 // when at least kTickMargin + kTickMinSleep is left; otherwise it yields.
 // With --fable2_wait_stats the ticks between two waits are counted either way (more than one: ticks run late),
 // and so is each tick's lateness: the return of the last wait before it, after the time it was due.
+// It also logs how the loop's time (f31) moves between two waits against the host's time, how often the game's
+// clock (sub_82B69FA0) is read between them, and why a wait did not sleep (tick due, too little left, over 1 s).
 //
 // The render thread (sub_822E0508) takes, once a frame drawn, the newest frame the game loop published into a ring
 // (sub_822943E8 at 0x822E065C: the ring's +64, the slot before its write position +24). --fable2_frame_stats logs,
@@ -46,6 +48,7 @@
 #include "any360/sys/spin_pacer.h"
 
 namespace fable2 {
+uint64_t GameClockReads();
 std::string ThreadSnapshot();
 uint64_t ProcessPageFaults();
 double FreeMemoryGB();
@@ -176,6 +179,74 @@ std::string g_wake_snapshot;
 uint64_t g_late_count = 0, g_late_ns = 0, g_late_most_ns = 0, g_late_over_ms = 0;
 std::atomic<int64_t> g_tick_since{0};
 
+struct LoopClock {
+  bool has = false;
+  double loop = 0;
+  Clock::time_point host{};
+  uint64_t reads = 0;
+  uint64_t waits = 0, unchanged = 0, moved = 0, left_due = 0, left_short = 0, left_far = 0;
+  double loop_sum = 0, loop_most = 0, host_sum = 0, host_most = 0;
+  uint64_t read_sum = 0;
+};
+LoopClock g_loop_clock;
+
+void CountLoopClock(const PPCContext& ctx, double left) {
+  LoopClock& c = g_loop_clock;
+  const auto now = Clock::now();
+  const uint64_t reads = fable2::GameClockReads();
+  if (c.has) {
+    const double loop = ctx.f31.f64 - c.loop, host = std::chrono::duration<double>(now - c.host).count();
+    ++c.waits;
+    if (loop == 0.0) {
+      ++c.unchanged;
+    } else {
+      ++c.moved;
+      c.loop_most = std::max(c.loop_most, loop);
+    }
+    c.loop_sum += loop;
+    c.host_sum += host;
+    c.host_most = std::max(c.host_most, host);
+    c.read_sum += reads - c.reads;
+    if (!(left > 0.0)) {
+      ++c.left_due;
+    } else if (left > 1.0) {
+      ++c.left_far;
+    } else if (std::chrono::nanoseconds(int64_t(left * 1e9)) - kTickMargin < kTickMinSleep) {
+      ++c.left_short;
+    }
+  }
+  c.has = true;
+  c.loop = ctx.f31.f64;
+  c.host = now;
+  c.reads = reads;
+}
+
+std::string LoopClockText() {
+  LoopClock& c = g_loop_clock;
+  if (!c.waits) return "no waits";
+  char text[512];
+  std::snprintf(text, sizeof(text),
+                "loop time unchanged at %llu waits, moved at %llu (%.3f ms a move on average, %.3f ms the most), "
+                "%.3f s of it a second of host time; host time between two waits %.1f us on average, %.3f ms the "
+                "most; the game's clock read %.2f times a wait; time left at the wait: due %llu, too short to sleep "
+                "%llu, over 1 s %llu",
+                static_cast<unsigned long long>(c.unchanged), static_cast<unsigned long long>(c.moved),
+                c.moved ? c.loop_sum * 1e3 / double(c.moved) : 0.0, c.loop_most * 1e3,
+                c.host_sum > 0 ? c.loop_sum / c.host_sum : 0.0, c.host_sum * 1e6 / double(c.waits),
+                c.host_most * 1e3, double(c.read_sum) / double(c.waits), static_cast<unsigned long long>(c.left_due),
+                static_cast<unsigned long long>(c.left_short), static_cast<unsigned long long>(c.left_far));
+  const bool has = c.has;
+  const double loop = c.loop;
+  const auto host = c.host;
+  const uint64_t reads = c.reads;
+  c = LoopClock{};
+  c.has = has;
+  c.loop = loop;
+  c.host = host;
+  c.reads = reads;
+  return text;
+}
+
 double TickDue(const PPCContext& ctx) {
   return ctx.f26.f64 + (double(int32_t(ctx.r28.u32)) + 1.0 - double(int32_t(ctx.r23.u32))) / ctx.f25.f64;
 }
@@ -229,6 +300,7 @@ void CountTicks(uint32_t last_tick) {
               g_ticks_most.exchange(0), g_late_count ? g_late_ns / 1e6 / double(g_late_count) : 0.0,
               g_late_most_ns / 1e6, g_late_over_ms, g_sleep_over[0].exchange(0), g_sleep_over[1].exchange(0),
               g_sleep_over[2].exchange(0), g_sleep_over[3].exchange(0));
+  REXLOG_INFO("Fable II: game loop clock between two waits: {}", LoopClockText());
   g_late_count = g_late_ns = g_late_most_ns = g_late_over_ms = 0;
 }
 
@@ -277,6 +349,7 @@ extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
   if (count) {
     CountTicks(ctx.r28.u32);
     const double left = TickDue(ctx) - ctx.f31.f64;
+    CountLoopClock(ctx, left);
     g_last_call = Clock::now();
     g_last_due = g_last_call + std::chrono::nanoseconds(int64_t(std::clamp(left, -1.0, 1.0) * 1e9));
     g_last_sleep_ns = -1;

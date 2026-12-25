@@ -288,10 +288,12 @@ lane AB, 240-360 s a run): in play 50-93 FPS, 1% low 22-42, render time 1.000 s 
 without the switches. Isolation runs: build-dyn with both off and with both on, build-unc with both off, with both
 passed and with the defaults alone, all 30.0 new game frames a second.
 
-Known issue, intermittent stutter (about 1 run in 4, 3 of 13 runs): in those runs the game loop gets 19-23 ticks a
-second instead of 30 and catches up in bursts of up to 33 ticks. The wait stats' loop clock line clears the host clock:
-the loop's time moves 1.000 s a second of host time, never stalls or jumps, and the loop does not read the game's clock
-(sub_82B69FA0). The cause is Any360's spin pacer: its idle back-off stays on through play in exactly those runs
-(2.3-7.9 s of back-off every 10 s, 0 in play in the 10 good runs; all runs back off while loading), holding the game
-loop's NtYieldExecution (sub_82CBD098) up to 31 ms at a time, up to 2 s between two waits. Tracked at the Any360 library
-owner; `--fable2_tick_wait --fable2_tick_host_yield` (both off by default) keeps the tick wait off the guest's yield.
+Known issue, the game loop runs late in some launches (3 of 13 runs), cause under investigation: in those runs the game
+loop gets 19-23 ticks a second instead of 30 and catches up in bursts of up to 33 ticks. The wait stats' loop clock line
+clears the host clock: the loop's time moves 1.000 s a second of host time, never stalls or jumps, and the loop does not
+read the game's clock (sub_82B69FA0). Seen with it in exactly those runs: Any360's spin pacer keeps its idle back-off on
+through play (2.3-7.9 s every 10 s, 0 in play in the 10 good runs; all runs back off while loading), the thread of the
+game loop yields 150k to 1.3 M times a second against about 100k (more than its tick wait's yields alone: another wait),
+and two of the tick wait's calls come up to 2 s apart. Whether the back-off is the cause or a consequence is not
+settled (runs with --any360_sys_idle_backoff=false to come). `--fable2_tick_wait --fable2_tick_host_yield` (both off by
+default) keeps the tick wait off the guest's yield.

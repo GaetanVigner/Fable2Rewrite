@@ -21,6 +21,8 @@
 // and so is each tick's lateness: the return of the last wait before it, after the time it was due.
 // It also logs how the loop's time (f31) moves between two waits against the host's time, how often the game's
 // clock (sub_82B69FA0) is read between them, and why a wait did not sleep (tick due, too little left, over 1 s).
+// And the other yields (sub_82CBD098 from other places, sub_82CC2028 SleepEx with 0 ms), a second for each return
+// address and the one above it.
 //
 // The render thread (sub_822E0508) takes, once a frame drawn, the newest frame the game loop published into a ring
 // (sub_822943E8 at 0x822E065C: the ring's +64, the slot before its write position +24). --fable2_frame_stats logs,
@@ -74,6 +76,7 @@ REXCVAR_DEFINE_BOOL(fable2_wait_stats, false, "Fable II",
 
 extern "C" void sub_8220BE78(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82CC2028(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_822943E8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base);
 
@@ -190,6 +193,51 @@ struct LoopClock {
 };
 LoopClock g_loop_clock;
 
+struct YieldSite {
+  std::atomic<uint64_t> lr{0};
+  std::atomic<uint64_t> calls{0};
+};
+YieldSite g_yield_sites[24];
+std::atomic<uint64_t> g_yield_other{0};
+
+void CountOtherYield(uint64_t lr) {
+  for (YieldSite& site : g_yield_sites) {
+    uint64_t seen = site.lr.load(std::memory_order_relaxed);
+    if (seen == 0 && site.lr.compare_exchange_strong(seen, lr)) seen = lr;
+    if (seen == lr) {
+      site.calls.fetch_add(1, std::memory_order_relaxed);
+      return;
+    }
+  }
+  g_yield_other.fetch_add(1, std::memory_order_relaxed);
+}
+
+uint64_t YieldKey(const PPCContext& ctx, const uint8_t* base, bool sleep) {
+  const uint32_t frame = LoadU32(base, ctx.r1.u32);
+  const uint32_t above = frame >= 0x70000000u && frame < 0x80000000u ? LoadU32(base, frame - 8) : 0;
+  return (sleep ? 1ull << 63 : 0) | (uint64_t(uint32_t(ctx.lr)) << 32) | above;
+}
+
+std::string YieldSitesText(double seconds) {
+  std::string text;
+  char item[96];
+  for (YieldSite& site : g_yield_sites) {
+    const uint64_t lr = site.lr.load(std::memory_order_relaxed);
+    const uint64_t calls = site.calls.exchange(0, std::memory_order_relaxed);
+    if (lr == 0 || calls == 0) continue;
+    std::snprintf(item, sizeof(item), "%s%s %08X (%08X) %.0f", text.empty() ? "" : ", ",
+                  (lr >> 63) ? "SleepEx(0)" : "82CBD098", uint32_t(lr >> 32) & 0x7FFFFFFFu, uint32_t(lr),
+                  double(calls) / seconds);
+    text += item;
+  }
+  const uint64_t other = g_yield_other.exchange(0, std::memory_order_relaxed);
+  if (other) {
+    std::snprintf(item, sizeof(item), "%sothers %.0f", text.empty() ? "" : ", ", double(other) / seconds);
+    text += item;
+  }
+  return text.empty() ? std::string("none") : text;
+}
+
 void CountLoopClock(const PPCContext& ctx, double left) {
   LoopClock& c = g_loop_clock;
   const auto now = Clock::now();
@@ -301,6 +349,7 @@ void CountTicks(uint32_t last_tick) {
               g_late_most_ns / 1e6, g_late_over_ms, g_sleep_over[0].exchange(0), g_sleep_over[1].exchange(0),
               g_sleep_over[2].exchange(0), g_sleep_over[3].exchange(0));
   REXLOG_INFO("Fable II: game loop clock between two waits: {}", LoopClockText());
+  REXLOG_INFO("Fable II: yields other than the tick wait's (sub_82CBD098, and sub_82CC2028 SleepEx with 0 ms), a second by return address (and the one above it): {}", YieldSitesText(seconds));
   g_late_count = g_late_ns = g_late_most_ns = g_late_over_ms = 0;
 }
 
@@ -342,6 +391,7 @@ bool SleepToTick(const PPCContext& ctx) {
 
 extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
   if (ctx.lr != 0x8227720C) {
+    if (REXCVAR_GET(fable2_wait_stats)) CountOtherYield(YieldKey(ctx, base, false));
     __imp__sub_82CBD098(ctx, base);
     return;
   }
@@ -448,4 +498,9 @@ void CountRenderTime(double time) {
 extern "C" void sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base) {
   if (REXCVAR_GET(fable2_render_time_stats)) CountRenderTime(ctx.f1.f64);
   __imp__sub_821C38C8(ctx, base);
+}
+
+extern "C" void sub_82CC2028(PPCContext& __restrict ctx, uint8_t* base) {
+  if (ctx.r3.u32 == 0 && REXCVAR_GET(fable2_wait_stats)) CountOtherYield(YieldKey(ctx, base, true));
+  __imp__sub_82CC2028(ctx, base);
 }

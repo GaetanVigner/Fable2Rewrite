@@ -274,3 +274,24 @@ for an earlier time (the scene change, as without it), 7 one-tick steps, all in 
 52-96 in play (median 11.8 ms, 84.6 FPS, at the end), render time 1.000 s a second, the game loop at 30 ticks a second,
 1 frame for an earlier time, 4 one-tick steps. The game's frame time follows real time above 60 with the host clock;
 without it, at immediate, every present would add 1/60 s.
+
+## 2026-12-25: uncapped by default (`fable2_host_clock`, `fable2_game_immediate`)
+
+Fable II renders uncapped by default: both switches are on. The figures above that do not name them were taken at the
+game's own interval (2) on its own clock; `--fable2_host_clock=false --fable2_game_immediate=false` reproduces them.
+`--fable2_game_interval=1` to 3 wins over the immediate default and presents at that interval. Checked on lot G only (the
+Radeon lot R not yet).
+
+Check of the defaults (Any360 0.1.1326, lot G, x2 render scale, MSAA 4x, `--any360_gpu_vblank_hz=1000`, input set S,
+lane AB, 240-360 s a run): in play 50-93 FPS, 1% low 22-42, render time 1.000 s a second, 1 frame for an earlier time
+(the scene change), nothing held at 60; one stretch at exactly 30.0 FPS is the game's own pacing in that scene, with or
+without the switches. Isolation runs: build-dyn with both off and with both on, build-unc with both off, with both
+passed and with the defaults alone, all 30.0 new game frames a second.
+
+Known issue, intermittent stutter (about 1 run in 4, 3 of 13 runs): in those runs the game loop gets 19-23 ticks a
+second instead of 30 and catches up in bursts of up to 33 ticks. The wait stats' loop clock line clears the host clock:
+the loop's time moves 1.000 s a second of host time, never stalls or jumps, and the loop does not read the game's clock
+(sub_82B69FA0). The cause is Any360's spin pacer: its idle back-off stays on through play in exactly those runs
+(2.3-7.9 s of back-off every 10 s, 0 in play in the 10 good runs; all runs back off while loading), holding the game
+loop's NtYieldExecution (sub_82CBD098) up to 31 ms at a time, up to 2 s between two waits. Tracked at the Any360 library
+owner; `--fable2_tick_wait --fable2_tick_host_yield` (both off by default) keeps the tick wait off the guest's yield.

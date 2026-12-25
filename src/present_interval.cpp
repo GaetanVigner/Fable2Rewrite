@@ -137,17 +137,23 @@ double GameClockOwn() { return g_game_own.load(std::memory_order_relaxed); }
 double GameClockGiven() { return g_game_given.load(std::memory_order_relaxed); }
 }  // namespace fable2
 
-// The time base's seconds now: its count over the title's rate (the double at 83496EC8 that the game divides its
-// time base readings by), the axis of the game's own clock; negative while the title has not set its rate.
-double TimeBaseSeconds(const uint8_t* base) {
+// The time base's seconds now, on the axis of the game's own clock and of its updates' stamps: (count - origin) /
+// rate, with the origin and rate the title keeps at 83496EC0 / 83496EC8 (sub_82B89960 makes the game's clock that
+// way, sub_82355460 the stamps). Negative while the title has not set them.
+double LoadGuestF64(const uint8_t* base, uint32_t address) {
   uint64_t bits;
-  std::memcpy(&bits, base + 0x83496EC8, 8);
+  std::memcpy(&bits, base + address, 8);
   bits = __builtin_bswap64(bits);
-  double rate;
-  std::memcpy(&rate, &bits, 8);
-  if (!(rate > 1.0)) return -1.0;
+  double value;
+  std::memcpy(&value, &bits, 8);
+  return value;
+}
+
+double TimeBaseSeconds(const uint8_t* base) {
+  const double origin = LoadGuestF64(base, 0x83496EC0), rate = LoadGuestF64(base, 0x83496EC8);
+  if (!(rate > 1.0) || !(origin > 0.0)) return -1.0;
   // The count the title reads with mftb (REX_QUERY_TIMEBASE in generated/default/fable2_pch.h).
-  return double(rex::chrono::Clock::QueryGuestTickCount()) / rate;
+  return (double(rex::chrono::Clock::QueryGuestTickCount()) - origin) / rate;
 }
 
 extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {

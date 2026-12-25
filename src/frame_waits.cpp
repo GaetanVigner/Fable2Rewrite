@@ -595,9 +595,11 @@ double LoadF64(const uint8_t* base, uint32_t address) {
 std::string RenderTimesText(const uint8_t* base, double asked) {
   char text[400];
   std::snprintf(text, sizeof(text),
-                "asked %.3f s; the game's clock: its own %.3f s, given %.3f s, time base %.3f s; last update read per "
-                "ring: %.3f, %.3f, %.3f, %.3f s; time base origin %.0f, rate %.0f",
-                asked, fable2::GameClockOwn(), fable2::GameClockGiven(), TimeBaseSeconds(base), LoadF64(base, 0x8335F610),
+                "asked %.3f s; the game's clock: its own %.3f s, given %.3f s, time base %.3f s (asked - time base "
+                "%.3f s, the updates being stamped from it); last update read per ring: %.3f, %.3f, %.3f, %.3f s; time "
+                "base origin %.0f, rate %.0f",
+                asked, fable2::GameClockOwn(), fable2::GameClockGiven(), TimeBaseSeconds(base),
+                asked - TimeBaseSeconds(base), LoadF64(base, 0x8335F610),
                 LoadF64(base, 0x8335F618), LoadF64(base, 0x8335F620), LoadF64(base, 0x8335F628),
                 LoadF64(base, 0x83496EC0), LoadF64(base, 0x83496EC8));
   return text;

@@ -61,6 +61,22 @@ int main(int argc, char** argv) {
   // The test switch: the first anchor 4 s behind; the clock must be back on the time base.
   v = Run(0.0, 0.0, 20.0, -1.0, 0.0, 4.0);
   Check(Near(v, 20.0), "first anchor 4 s behind (the test switch)", v, 20.0);
+  // The title sets its origin and rate 3 s after the clock's first read: until then the time base is unknown
+  // (negative) and the clock keeps the game's value; after, it is held to the time base.
+  {
+    fable2::HostClockState s;
+    double v2 = 0.0;
+    for (double t = 0.0; t <= 10.0 + 1e-9; t += 0.004) {
+      const double game = t < 5.0 ? t - 4.0 : t;  // its base set at 5 s
+      const double time_base = t < 3.0 ? -1.0 : t;
+      v2 = fable2::HostClockRead(s, game, t, time_base, 0.0, g_hold);
+      if (t < 3.0 - 1e-9 && !Near(v2, t - 4.0, 1e-6)) {
+        Check(false, "before the origin and rate are set, the game's value at the host's pace", v2, t - 4.0);
+        break;
+      }
+    }
+    Check(Near(v2, 10.0), "origin and rate set after the first read", v2, 10.0);
+  }
   // At the host's pace: 10 s of host time is 10 s of clock time once anchored.
   {
     fable2::HostClockState s;

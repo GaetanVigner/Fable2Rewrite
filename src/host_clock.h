@@ -9,7 +9,9 @@
 // vblank base, the anchor stays seconds behind the time base for the whole run: the render thread then reads the
 // updates seconds late, their ring fills, the game thread waits for room and play does not start (about 1 launch in
 // 4). So the clock is also held to the time base: when it is more than kBehindTimeBase behind the time base's
-// seconds (its count over the title's rate, the axis of the game's own clock), it anchors again there, forward only.
+// seconds ((its count - the title's origin) / the title's rate, the axis of the game's own clock and of the
+// updates' stamps), it anchors again there, forward only. Before the title sets its origin and rate the time base
+// is unknown (negative) and the clock is not held.
 #pragma once
 
 #include <algorithm>

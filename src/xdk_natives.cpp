@@ -51,6 +51,10 @@ static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82CA5FF0{0x832EF
 ANY360_XDK_BIND_WITH(82CA5FF0, CrtParseNative, &kParse_82CA5FF0)   // strtol core
 static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82CA62E0{0x832EF368, false, 3, 4, 5, -1, 0u, 0u, 23};
 ANY360_XDK_BIND_WITH(82CA62E0, CrtParseNative, &kParse_82CA62E0)   // strtol 1.6-2.7x
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82CA6300{0x832EF368, false, 3, 4, 5, -1, 0u, 1u, 23};
+ANY360_XDK_BIND_WITH(82CA6300, CrtParseNative, &kParse_82CA6300)   // strtoul (proven 0.1.1439)
+static const ::any360::host::rexglue::xdk::CrtParseBuild kParse_82D519A8{0x832EF368, false, 3, -1, -1, -1, 0u, 1u, 23};
+ANY360_XDK_BIND_WITH(82D519A8, CrtParseNative, &kParse_82D519A8)   // strtoul(string, null, 0) (proven 0.1.1439)
 // XAPI
 ANY360_XDK_BIND(82CC1C70, XapiGetLastError)          // 1.17-1.20x
 ANY360_XDK_BIND(82CC1C20, XapiSetLastError)          // 1.18-1.21x
@@ -76,6 +80,8 @@ ANY360_XDK_BIND(82B90C30, D3dState<::any360::host::rexglue::xdk::d3d_state::Fiel
 ANY360_XDK_BIND(82B90BF8, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kCcwStencilZFail>>)     // 1.4x
 ANY360_XDK_BIND(822C08C0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kWrap0>>)               // 1.15-1.24x
 ANY360_XDK_BIND(821884C0, D3dState<::any360::host::rexglue::xdk::d3d_state::Field<::any360::xdk::d3d_fields::kWrap7>>)               // 1.2x
-// Native only with --any360_xdk_unchecked=true.
+// Proven on this title's own code by Any360 0.1.1439's own-code checks (NATIVES_TRACKING.md, Fable II rows):
+// floor 8222C3E8 20,000 and ceil 822955C0 20,000, strtoul 82CA6300 23,373 and 82D519A8 24,757, 0 different.
+// Floor and ceil run natively by default (CrtFloorNative / CrtCeilNative are checked handlers).
 ANY360_XDK_BIND(8222C3E8, CrtFloorNative)   // floor 3.0x, every bit pattern 0 different
 ANY360_XDK_BIND(822955C0, CrtCeilNative)    // ceil 2.5x, every bit pattern 0 different

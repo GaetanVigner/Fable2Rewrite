@@ -23,7 +23,8 @@
 // clock (sub_82B69FA0) is read between them, and why a wait did not sleep (tick due, too little left, over 1 s).
 // And the other yields (sub_82CBD098 from other places, sub_82CC2028 SleepEx with 0 ms) for each return address and
 // the one above it: calls and time a second, the longest wait (calls from one place less than 1 ms apart); a wait past
-// 50 ms logs its thread and the D3D device's owner words at 83360188 / 8336018C (sub_82B69098 waits for -1 there).
+// 50 ms logs its thread, the owner words at 83360188 / 8336018C (sub_82B69098 waits for -1 there) and the critical
+// section at 834A5CE0 that guards them (its lock count and owner).
 //
 // The render thread (sub_822E0508) takes, once a frame drawn, the newest frame the game loop published into a ring
 // (sub_822943E8 at 0x822E065C: the ring's +64, the slot before its write position +24). --fable2_frame_stats logs,
@@ -207,6 +208,7 @@ struct YieldRun {
   int site = -2;
   Clock::time_point start{}, last{};
   uint32_t owner = 0, owner_next = 0;
+  std::string section;
   bool logged = false;
 };
 thread_local YieldRun t_yield_run;
@@ -228,6 +230,18 @@ uint64_t YieldKey(const PPCContext& ctx, const uint8_t* base, bool sleep) {
 }
 
 constexpr uint32_t kDeviceOwner = 0x83360188, kDeviceOwnerNext = 0x8336018C;
+constexpr uint32_t kOwnerSection = 0x834A5CE0;
+
+std::string SectionText(const uint8_t* base) {
+  int32_t count;
+  uint32_t owner;
+  std::memcpy(&count, base + kOwnerSection + 16, 4);
+  std::memcpy(&owner, base + kOwnerSection + 24, 4);
+  char text[96];
+  std::snprintf(text, sizeof(text), "section 834A5CE0 lock count %d, owner %08X (%08X swapped)", count, owner,
+                __builtin_bswap32(owner));
+  return text;
+}
 
 uint32_t GuestThreadId(const PPCContext& ctx, const uint8_t* base) {
   return LoadU32(base, LoadU32(base, ctx.r13.u32 + 256) + 332);
@@ -243,7 +257,10 @@ void OtherYield(PPCContext& ctx, uint8_t* base, bool sleep, void (*call)(PPCCont
     run.start = start;
     run.owner = LoadU32(base, kDeviceOwner);
     run.owner_next = LoadU32(base, kDeviceOwnerNext);
+    run.section.clear();
     run.logged = false;
+  } else if (run.section.empty() && start - run.start > std::chrono::milliseconds(1)) {
+    run.section = SectionText(base);
   }
   const uint32_t thread = GuestThreadId(ctx, base);
   call(ctx, base);
@@ -264,9 +281,10 @@ void OtherYield(PPCContext& ctx, uint8_t* base, bool sleep, void (*call)(PPCCont
       g_long_waits_logged.fetch_add(1, std::memory_order_relaxed) < 60) {
     run.logged = true;
     REXLOG_INFO("Fable II: a yield wait of thread {:08X} at {} {:08X} (above {:08X}) past 50 ms; at its start "
-                "83360188 = {:08X}, 8336018C = {:08X}; now {:08X}, {:08X}",
+                "83360188 = {:08X}, 8336018C = {:08X}; now {:08X}, {:08X}; after 1 ms: {}; now: {}",
                 thread, sleep ? "SleepEx(0)" : "82CBD098", uint32_t(key >> 32) & 0x7FFFFFFFu, uint32_t(key),
-                run.owner, run.owner_next, LoadU32(base, kDeviceOwner), LoadU32(base, kDeviceOwnerNext));
+                run.owner, run.owner_next, LoadU32(base, kDeviceOwner), LoadU32(base, kDeviceOwnerNext),
+                run.section.empty() ? std::string("not read") : run.section, SectionText(base));
   }
 }
 

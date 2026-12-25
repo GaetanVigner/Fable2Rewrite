@@ -26370,9 +26370,9 @@ address,module,kind,instructions,state,handler,file
 82B8BC08,default.xex (the game),game,166,recompiled,,
 82B8BEA0,default.xex (the game),game,179,recompiled,,
 82B8C170,default.xex (the game),game,22,recompiled,,
-82B8C1C8,library functions among the game code,library,461,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1,engine_natives.cpp
+82B8C1C8,lionhead engine,engine,461,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1,engine_natives.cpp
 82B8C900,default.xex (the game),game,451,recompiled,,
-82B8D010,library functions among the game code,library,976,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA,engine_natives.cpp
+82B8D010,lionhead engine,engine,976,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA,engine_natives.cpp
 82B8DFA0,default.xex (the game),game,224,recompiled,,
 82B8E320,default.xex (the game),game,494,recompiled,,
 82B8EBD0,default.xex (the game),game,119,recompiled,,
@@ -30478,7 +30478,7 @@ address,module,kind,instructions,state,handler,file
 82C5F118,default.xex (the game),game,26,recompiled,,
 82C5F180,default.xex (the game),game,13,recompiled,,
 82C5F1B8,default.xex (the game),game,72,recompiled,,
-82C5F2D8,library functions among the game code,library,22,native,ANY360_ENGINE_BIND_LIONHEAD_CLAMP,engine_natives.cpp
+82C5F2D8,lionhead engine,engine,22,native,ANY360_ENGINE_BIND_LIONHEAD_CLAMP,engine_natives.cpp
 82C5F330,default.xex (the game),game,67,recompiled,,
 82C5F440,default.xex (the game),game,12,recompiled,,
 82C5F470,default.xex (the game),game,15,recompiled,,
@@ -30503,7 +30503,7 @@ address,module,kind,instructions,state,handler,file
 82C60100,default.xex (the game),game,13,recompiled,,
 82C60138,default.xex (the game),game,2,recompiled,,
 82C60140,default.xex (the game),game,16,recompiled,,
-82C60180,library functions among the game code,library,126,native,ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK,engine_natives.cpp
+82C60180,lionhead engine,engine,126,native,ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK,engine_natives.cpp
 82C60378,default.xex (the game),game,33,recompiled,,
 82C60400,default.xex (the game),game,22,recompiled,,
 82C60458,default.xex (the game),game,39,recompiled,,
@@ -30556,7 +30556,7 @@ address,module,kind,instructions,state,handler,file
 82C61280,default.xex (the game),game,47,recompiled,,
 82C61340,default.xex (the game),game,34,recompiled,,
 82C613C8,default.xex (the game),game,1,recompiled,,
-82C613D0,library functions among the game code,library,138,native,ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE,engine_natives.cpp
+82C613D0,lionhead engine,engine,138,native,ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE,engine_natives.cpp
 82C615F8,default.xex (the game),game,16,recompiled,,
 82C61638,default.xex (the game),game,16,recompiled,,
 82C61678,default.xex (the game),game,2,recompiled,,

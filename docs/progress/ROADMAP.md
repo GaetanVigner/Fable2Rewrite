@@ -60,7 +60,13 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | XDK Xbox Live and voice (XOnline, XHV) | 387 | 22,831 | 0 | 0 | 387 |
 | XAPI (Win32 layer over the kernel and XAM) | 280 | 14,601 | 2 | 0 | 278 |
 | zlib 1.2.3 | 37 | 6,788 | 0 | 0 | 37 |
-| library functions among the game code | 56 | 3,860 | 26 | 0 | 30 |
+| library functions among the game code | 51 | 2,137 | 21 | 0 | 30 |
+
+The studio's engine, code several of its titles share, is rewritten in Any360 (`layer/engines/`), not in the port. These are the functions recognised so far; the rest of the engine still counts as game code.
+
+| Engine | Functions recognised | Instructions | Rewritten in Any360 | Left |
+|---|---|---|---|---|
+| lionhead engine | 5 | 1,723 | 5 | 0 |
 
 Third-party middleware the game links (physics, AI, scripting, video and the like) is neither the game's own code nor something Any360 provides. It is not rewritten function by function: it stays recompiled, or is replaced by the vendor's library for the target platform (or an open implementation) once the game's code around it is portable.
 

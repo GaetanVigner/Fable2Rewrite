@@ -24,6 +24,10 @@
 <rect x="300.0" y="160" width="0.0" height="20" rx="4" fill="#2da44e"/>
 <rect x="300.0" y="160" width="0.0" height="20" rx="4" fill="#1f6feb"/>
 <text class="v" x="792" y="175">0 of 45,907 functions (0%)</text>
+<text class="b" x="20" y="205">Studio's shared engine</text>
+<rect x="300" y="190" width="480" height="20" rx="4" fill="#30363d"/>
+<rect x="300.0" y="190" width="480.0" height="20" rx="4" fill="#2da44e"/>
+<text class="v" x="792" y="205">5 of 5 recognised so far</text>
 <text class="h" x="20" y="222">The game's 60,355 functions, by module</text>
 <rect x="20" y="232" width="640" height="400" fill="#0d1117"/>
 <rect x="20.0" y="232.0" width="14.2" height="13.7" fill="#30363d"/>
@@ -1250,73 +1254,75 @@
 <rect x="613.7" y="611.1" width="20.5" height="9.9" fill="#1b7c83"/>
 <rect x="613.7" y="621.5" width="20.5" height="9.9" fill="#1b7c83"/>
 <rect x="613.7" y="611.1" width="21.1" height="20.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Bink video: 104 middleware</title></rect>
-<rect x="634.8" y="611.1" width="10.8" height="9.9" fill="#2da44e"/>
-<rect x="634.8" y="621.5" width="10.8" height="9.9" fill="#8957e5"/>
-<rect x="634.8" y="611.1" width="11.4" height="20.9" fill="none" stroke="#0d1117" stroke-width="2"><title>library functions among the game code: 26 native, 30 library</title></rect>
-<rect x="646.2" y="611.1" width="13.2" height="10.8" fill="#8957e5"/>
-<rect x="646.2" y="611.1" width="13.8" height="11.4" fill="none" stroke="#0d1117" stroke-width="2"><title>zlib 1.2.3: 37 library</title></rect>
-<rect x="646.2" y="622.5" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="646.2" y="622.5" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaC_step: 1 middleware</title></rect>
-<rect x="646.2" y="624.4" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="646.2" y="624.4" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaM_realloc_: 1 middleware</title></rect>
-<rect x="646.2" y="626.3" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="646.2" y="626.3" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lapi (luaC_checkGC then a new object; calls Lionhead 821E51D0): 1 middleware</title></rect>
-<rect x="646.2" y="628.2" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="646.2" y="628.2" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_tonumber: 1 middleware</title></rect>
-<rect x="646.2" y="630.1" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="646.2" y="630.1" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_setmetatable: 1 middleware</title></rect>
-<rect x="648.4" y="622.5" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="648.4" y="622.5" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaS_newlstr (patched: MurmurHash2 constant 0x5BD1E995): 1 middleware</title></rect>
-<rect x="648.4" y="624.4" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="648.4" y="624.4" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_getmetatable: 1 middleware</title></rect>
-<rect x="648.4" y="626.3" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="648.4" y="626.3" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lapi/lauxlib (userdata check through lua_getmetatable): 1 middleware</title></rect>
-<rect x="648.4" y="628.2" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="648.4" y="628.2" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_rawequal: 1 middleware</title></rect>
-<rect x="648.4" y="630.1" width="1.6" height="1.3" fill="#1b7c83"/>
-<rect x="648.4" y="630.1" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_touserdata: 1 middleware</title></rect>
-<rect x="650.7" y="622.5" width="1.3" height="1.7" fill="#1b7c83"/>
-<rect x="650.7" y="622.5" width="1.9" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_type: 1 middleware</title></rect>
-<rect x="652.5" y="622.5" width="1.3" height="1.7" fill="#1b7c83"/>
-<rect x="652.5" y="622.5" width="1.9" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_getfield: 1 middleware</title></rect>
-<rect x="654.4" y="622.5" width="1.3" height="1.7" fill="#1b7c83"/>
-<rect x="654.4" y="622.5" width="1.9" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaT_gettm: 1 middleware</title></rect>
-<rect x="656.3" y="622.5" width="1.3" height="1.7" fill="#1b7c83"/>
-<rect x="656.3" y="622.5" width="1.9" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_getstr: 1 middleware</title></rect>
-<rect x="658.1" y="622.5" width="1.3" height="1.7" fill="#1b7c83"/>
-<rect x="658.1" y="622.5" width="1.9" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_get: 1 middleware</title></rect>
-<rect x="650.7" y="624.7" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="650.7" y="624.7" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_gettable: 1 middleware</title></rect>
-<rect x="650.7" y="626.6" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="650.7" y="626.6" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaD_precall: 1 middleware</title></rect>
-<rect x="650.7" y="628.4" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="650.7" y="628.4" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaD_poscall: 1 middleware</title></rect>
-<rect x="650.7" y="630.2" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="650.7" y="630.2" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaD_call: 1 middleware</title></rect>
-<rect x="653.0" y="624.7" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="653.0" y="624.7" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaT_gettmbyobj: 1 middleware</title></rect>
-<rect x="655.3" y="624.7" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="655.3" y="624.7" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_set: 1 middleware</title></rect>
-<rect x="657.7" y="624.7" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="657.7" y="624.7" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_settable: 1 middleware</title></rect>
-<rect x="653.0" y="626.6" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="653.0" y="626.6" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_next: 1 middleware</title></rect>
-<rect x="653.0" y="628.4" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="653.0" y="628.4" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_next: 1 middleware</title></rect>
-<rect x="653.0" y="630.2" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="653.0" y="630.2" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_rawgeti: 1 middleware</title></rect>
-<rect x="655.3" y="626.6" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="655.3" y="626.6" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_getnum: 1 middleware</title></rect>
-<rect x="657.7" y="626.6" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="657.7" y="626.6" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_pushvalue: 1 middleware</title></rect>
-<rect x="655.3" y="628.4" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="655.3" y="628.4" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lapi (index2adr, LUA_TNONE test): 1 middleware</title></rect>
-<rect x="655.3" y="630.2" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="655.3" y="630.2" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaO_rawequalObj: 1 middleware</title></rect>
-<rect x="657.7" y="628.4" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="657.7" y="628.4" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_tonumber (called by lua_tonumber): 1 middleware</title></rect>
-<rect x="657.7" y="630.2" width="1.7" height="1.2" fill="#1b7c83"/>
-<rect x="657.7" y="630.2" width="2.3" height="1.8" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_execute: 1 middleware</title></rect>
+<rect x="634.8" y="611.1" width="9.7" height="9.9" fill="#2da44e"/>
+<rect x="634.8" y="621.5" width="9.7" height="9.9" fill="#8957e5"/>
+<rect x="634.8" y="611.1" width="10.3" height="20.9" fill="none" stroke="#0d1117" stroke-width="2"><title>library functions among the game code: 21 native, 30 library</title></rect>
+<rect x="645.2" y="611.1" width="14.2" height="10.0" fill="#8957e5"/>
+<rect x="645.2" y="611.1" width="14.8" height="10.6" fill="none" stroke="#0d1117" stroke-width="2"><title>zlib 1.2.3: 37 library</title></rect>
+<rect x="645.2" y="621.7" width="2.7" height="5.8" fill="#2da44e"/>
+<rect x="645.2" y="621.7" width="3.3" height="6.4" fill="none" stroke="#0d1117" stroke-width="2"><title>lionhead engine: 5 native</title></rect>
+<rect x="645.2" y="628.1" width="1.0" height="0.7" fill="#1b7c83"/>
+<rect x="645.2" y="628.1" width="3.3" height="1.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaC_step: 1 middleware</title></rect>
+<rect x="645.2" y="629.4" width="1.0" height="0.7" fill="#1b7c83"/>
+<rect x="645.2" y="629.4" width="3.3" height="1.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaM_realloc_: 1 middleware</title></rect>
+<rect x="645.2" y="630.7" width="1.0" height="0.7" fill="#1b7c83"/>
+<rect x="645.2" y="630.7" width="3.3" height="1.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lapi (luaC_checkGC then a new object; calls Lionhead 821E51D0): 1 middleware</title></rect>
+<rect x="648.5" y="621.7" width="1.5" height="1.5" fill="#1b7c83"/>
+<rect x="648.5" y="621.7" width="2.1" height="2.1" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_tonumber: 1 middleware</title></rect>
+<rect x="648.5" y="623.8" width="1.5" height="1.5" fill="#1b7c83"/>
+<rect x="648.5" y="623.8" width="2.1" height="2.1" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_setmetatable: 1 middleware</title></rect>
+<rect x="648.5" y="625.8" width="1.5" height="1.5" fill="#1b7c83"/>
+<rect x="648.5" y="625.8" width="2.1" height="2.1" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaS_newlstr (patched: MurmurHash2 constant 0x5BD1E995): 1 middleware</title></rect>
+<rect x="648.5" y="627.9" width="1.5" height="1.5" fill="#1b7c83"/>
+<rect x="648.5" y="627.9" width="2.1" height="2.1" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_getmetatable: 1 middleware</title></rect>
+<rect x="648.5" y="629.9" width="1.5" height="1.5" fill="#1b7c83"/>
+<rect x="648.5" y="629.9" width="2.1" height="2.1" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lapi/lauxlib (userdata check through lua_getmetatable): 1 middleware</title></rect>
+<rect x="650.5" y="621.7" width="1.3" height="1.6" fill="#1b7c83"/>
+<rect x="650.5" y="621.7" width="1.9" height="2.2" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_rawequal: 1 middleware</title></rect>
+<rect x="652.4" y="621.7" width="1.3" height="1.6" fill="#1b7c83"/>
+<rect x="652.4" y="621.7" width="1.9" height="2.2" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_touserdata: 1 middleware</title></rect>
+<rect x="654.3" y="621.7" width="1.3" height="1.6" fill="#1b7c83"/>
+<rect x="654.3" y="621.7" width="1.9" height="2.2" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_type: 1 middleware</title></rect>
+<rect x="656.2" y="621.7" width="1.3" height="1.6" fill="#1b7c83"/>
+<rect x="656.2" y="621.7" width="1.9" height="2.2" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_getfield: 1 middleware</title></rect>
+<rect x="658.1" y="621.7" width="1.3" height="1.6" fill="#1b7c83"/>
+<rect x="658.1" y="621.7" width="1.9" height="2.2" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaT_gettm: 1 middleware</title></rect>
+<rect x="650.5" y="623.9" width="1.5" height="1.4" fill="#1b7c83"/>
+<rect x="650.5" y="623.9" width="2.1" height="2.0" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_getstr: 1 middleware</title></rect>
+<rect x="650.5" y="625.9" width="1.5" height="1.4" fill="#1b7c83"/>
+<rect x="650.5" y="625.9" width="2.1" height="2.0" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_get: 1 middleware</title></rect>
+<rect x="650.5" y="628.0" width="1.5" height="1.4" fill="#1b7c83"/>
+<rect x="650.5" y="628.0" width="2.1" height="2.0" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_gettable: 1 middleware</title></rect>
+<rect x="650.5" y="630.0" width="1.5" height="1.4" fill="#1b7c83"/>
+<rect x="650.5" y="630.0" width="2.1" height="2.0" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaD_precall: 1 middleware</title></rect>
+<rect x="652.6" y="623.9" width="1.2" height="1.7" fill="#1b7c83"/>
+<rect x="652.6" y="623.9" width="1.8" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaD_poscall: 1 middleware</title></rect>
+<rect x="654.5" y="623.9" width="1.2" height="1.7" fill="#1b7c83"/>
+<rect x="654.5" y="623.9" width="1.8" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaD_call: 1 middleware</title></rect>
+<rect x="656.3" y="623.9" width="1.2" height="1.7" fill="#1b7c83"/>
+<rect x="656.3" y="623.9" width="1.8" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaT_gettmbyobj: 1 middleware</title></rect>
+<rect x="658.2" y="623.9" width="1.2" height="1.7" fill="#1b7c83"/>
+<rect x="658.2" y="623.9" width="1.8" height="2.3" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_set: 1 middleware</title></rect>
+<rect x="652.6" y="626.2" width="1.6" height="1.3" fill="#1b7c83"/>
+<rect x="652.6" y="626.2" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_settable: 1 middleware</title></rect>
+<rect x="652.6" y="628.2" width="1.6" height="1.3" fill="#1b7c83"/>
+<rect x="652.6" y="628.2" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_next: 1 middleware</title></rect>
+<rect x="652.6" y="630.1" width="1.6" height="1.3" fill="#1b7c83"/>
+<rect x="652.6" y="630.1" width="2.2" height="1.9" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_next: 1 middleware</title></rect>
+<rect x="654.8" y="626.2" width="1.1" height="1.9" fill="#1b7c83"/>
+<rect x="654.8" y="626.2" width="1.7" height="2.5" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_rawgeti: 1 middleware</title></rect>
+<rect x="656.6" y="626.2" width="1.1" height="1.9" fill="#1b7c83"/>
+<rect x="656.6" y="626.2" width="1.7" height="2.5" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaH_getnum: 1 middleware</title></rect>
+<rect x="658.3" y="626.2" width="1.1" height="1.9" fill="#1b7c83"/>
+<rect x="658.3" y="626.2" width="1.7" height="2.5" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lua_pushvalue: 1 middleware</title></rect>
+<rect x="654.8" y="628.7" width="2.0" height="1.0" fill="#1b7c83"/>
+<rect x="654.8" y="628.7" width="2.6" height="1.6" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): lapi (index2adr, LUA_TNONE test): 1 middleware</title></rect>
+<rect x="654.8" y="630.4" width="2.0" height="1.0" fill="#1b7c83"/>
+<rect x="654.8" y="630.4" width="2.6" height="1.6" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaO_rawequalObj: 1 middleware</title></rect>
+<rect x="657.4" y="628.7" width="2.0" height="1.0" fill="#1b7c83"/>
+<rect x="657.4" y="628.7" width="2.6" height="1.6" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_tonumber (called by lua_tonumber): 1 middleware</title></rect>
+<rect x="657.4" y="630.4" width="2.0" height="1.0" fill="#1b7c83"/>
+<rect x="657.4" y="630.4" width="2.6" height="1.6" fill="none" stroke="#0d1117" stroke-width="2"><title>Lua 5.1.2 (hot copy patched by Lionhead): luaV_execute: 1 middleware</title></rect>
 <rect x="20" y="644" width="11" height="11" rx="2" fill="#2da44e"/>
 <text class="t" x="36" y="654">native: rewritten: bound to C++</text>
 <rect x="340" y="644" width="11" height="11" rx="2" fill="#1f6feb"/>

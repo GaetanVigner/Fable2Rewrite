@@ -30,6 +30,10 @@
   "native": 0,
   "verified": 0
  },
+ "engine_functions": {
+  "recognised": 5,
+  "native": 5
+ },
  "instructions": {
   "total": 4500085,
   "native": 4428,

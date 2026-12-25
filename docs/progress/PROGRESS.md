@@ -12,7 +12,8 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
 | Game functions rewritten in C++ | 0 | 45,907 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 51 | 6,813 | 0.7% | replaced as units, not decompiled |
+| Functions of the studio's engine, shared by its titles, rewritten in Any360 | 5 | 5 | 100% | of those recognised so far, not of the whole engine |
+| Library functions (SDK, middleware) replaced | 46 | 6,808 | 0.7% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,635 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 4,428 | 4,500,085 | 0.10% | PowerPC instructions of the original |
 
@@ -329,7 +330,8 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | Bink video | middleware | 104 | 15,089 | 0 | 0 | 104 | 0% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 280 | 14,601 | 2 | 0 | 278 | 0.7% |
 | zlib 1.2.3 | library | 37 | 6,788 | 0 | 0 | 37 | 0% |
-| library functions among the game code | library | 56 | 3,860 | 26 | 0 | 30 | 46% |
+| library functions among the game code | library | 51 | 2,137 | 21 | 0 | 30 | 41% |
+| lionhead engine | engine | 5 | 1,723 | 5 | 0 | 0 | 100% |
 | Lua 5.1.2 (hot copy patched by Lionhead): luaV_execute | middleware | 1 | 1,143 | 0 | 0 | 1 | 0% |
 | Lua 5.1.2 (hot copy patched by Lionhead): luaD_precall | middleware | 1 | 190 | 0 | 0 | 1 | 0% |
 | Lua 5.1.2 (hot copy patched by Lionhead): luaV_settable | middleware | 1 | 141 | 0 | 0 | 1 | 0% |
@@ -387,8 +389,8 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `822C08C0` | library functions among the game code | 8 | `D3dState` | xdk_natives.cpp |
 | `822C0948` | library functions among the game code | 5 | `D3dState` | xdk_natives.cpp |
 | `822CD828` | library functions among the game code | 23 | `CrtStrncpy` | xdk_natives.cpp |
-| `82B8C1C8` | library functions among the game code | 461 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1` | engine_natives.cpp |
-| `82B8D010` | library functions among the game code | 976 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA` | engine_natives.cpp |
+| `82B8C1C8` | lionhead engine | 461 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1` | engine_natives.cpp |
+| `82B8D010` | lionhead engine | 976 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA` | engine_natives.cpp |
 | `82B908D0` | XDK D3D runtime | 33 | `D3dState` | xdk_natives.cpp |
 | `82B90B18` | XDK D3D runtime | 9 | `D3dState` | xdk_natives.cpp |
 | `82B90B90` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
@@ -398,9 +400,9 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82B90FC0` | XDK D3D runtime | 16 | `D3dState` | xdk_natives.cpp |
 | `82B91278` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82B93150` | XDK D3D runtime | 33 | `D3dBufferAppend` | xdk_natives.cpp |
-| `82C5F2D8` | library functions among the game code | 22 | `ANY360_ENGINE_BIND_LIONHEAD_CLAMP` | engine_natives.cpp |
-| `82C60180` | library functions among the game code | 126 | `ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK` | engine_natives.cpp |
-| `82C613D0` | library functions among the game code | 138 | `ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE` | engine_natives.cpp |
+| `82C5F2D8` | lionhead engine | 22 | `ANY360_ENGINE_BIND_LIONHEAD_CLAMP` | engine_natives.cpp |
+| `82C60180` | lionhead engine | 126 | `ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK` | engine_natives.cpp |
+| `82C613D0` | lionhead engine | 138 | `ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE` | engine_natives.cpp |
 | `82CA3980` | C runtime (CRT) | 15 | `CrtStrchr` | xdk_natives.cpp |
 | `82CA3B30` | C runtime (CRT) | 3 | `CrtParseNative` | xdk_natives.cpp |
 | `82CA5FF0` | C runtime (CRT) | 188 | `CrtParseNative` | xdk_natives.cpp |

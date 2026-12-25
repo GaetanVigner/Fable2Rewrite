@@ -17,7 +17,9 @@
 // sub_82B89960: the base is the QueryPerformanceCounter time of a recorded vblank, which moves at every vblank); the
 // override keeps the game's value at its first call and adds the host's time since, never going back, and anchors
 // again only when the game's value falls more than a second behind it (a reset of the game's clock; with presents
-// faster than the vblank the game's own value runs ahead, which is what this replaces). --fable2_game_immediate
+// faster than the vblank the game's own value runs ahead, which is what this replaces), and forward onto the time base
+// when it falls behind that (src/host_clock.h: a first read early in loading left it seconds behind, play never
+// started). --fable2_game_immediate
 // (only with it) makes the device with vsync off, so presents are not held to the vblank (D3DPRESENT_INTERVAL_IMMEDIATE,
 // N = 1). Both are on by default: Fable II renders uncapped; --fable2_game_interval=1 to 3 presents at that interval
 // instead, --fable2_game_immediate=false at the game's own (2), --fable2_host_clock=false keeps the game's clock.
@@ -32,7 +34,10 @@
 #include <mutex>
 #include <string>
 
+#include <rex/chrono/clock.h>
+
 #include "any360/host/rexglue.h"
+#include "host_clock.h"
 
 REXCVAR_DEFINE_INT32(fable2_present_interval, 0, "Fable II",
                      "Vblanks between two swaps: 0 the game's own (2), 1 to 3 that many");
@@ -68,10 +73,8 @@ void StoreU32(uint8_t* base, uint32_t address, uint32_t value) {
 
 struct HostClock {
   std::mutex mutex;
-  bool anchored = false;
-  double game_at_anchor = 0;
-  std::chrono::steady_clock::time_point host_at_anchor;
-  double last = 0;
+  fable2::HostClockState state;
+  int time_base_anchors = 0;
 };
 HostClock g_clock;
 
@@ -134,6 +137,19 @@ double GameClockOwn() { return g_game_own.load(std::memory_order_relaxed); }
 double GameClockGiven() { return g_game_given.load(std::memory_order_relaxed); }
 }  // namespace fable2
 
+// The time base's seconds now: its count over the title's rate (the double at 83496EC8 that the game divides its
+// time base readings by), the axis of the game's own clock; negative while the title has not set its rate.
+double TimeBaseSeconds(const uint8_t* base) {
+  uint64_t bits;
+  std::memcpy(&bits, base + 0x83496EC8, 8);
+  bits = __builtin_bswap64(bits);
+  double rate;
+  std::memcpy(&rate, &bits, 8);
+  if (!(rate > 1.0)) return -1.0;
+  // The count the title reads with mftb (REX_QUERY_TIMEBASE in generated/default/fable2_pch.h).
+  return double(rex::chrono::Clock::QueryGuestTickCount()) / rate;
+}
+
 extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
   g_game_clock_reads.fetch_add(1, std::memory_order_relaxed);
   if (!REXCVAR_GET(fable2_host_clock)) {
@@ -143,25 +159,23 @@ extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
     return;
   }
   __imp__sub_82B69FA0(ctx, base);
-  const auto now = std::chrono::steady_clock::now();
+  const double host = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
   const double game = ctx.f1.f64;
+  const double time_base = TimeBaseSeconds(base);
   std::lock_guard<std::mutex> lock(g_clock.mutex);
-  double value = g_clock.game_at_anchor + std::chrono::duration<double>(now - g_clock.host_at_anchor).count();
-  if (!g_clock.anchored || game < value - 1.0) {
-    if (!g_clock.anchored)
-      REXLOG_INFO("Fable II: host clock: anchored at the game's first read, its clock at {:.3f} s", game);
-    if (g_clock.anchored)
-      REXLOG_INFO("Fable II: host clock: the game's clock is at {:.3f} s, the host's at {:.3f} s, anchored again", game,
-                  value);
-    const double lag = g_clock.anchored ? 0.0 : REXCVAR_GET(fable2_host_clock_test_lag_ms) / 1000.0;
-    g_clock.anchored = true;
-    g_clock.game_at_anchor = game - lag;
-    g_clock.host_at_anchor = now;
-    g_clock.last = std::min(g_clock.last, game - lag);
-    value = game - lag;
-  }
-  if (value < g_clock.last) value = g_clock.last;
-  g_clock.last = value;
+  const double before = g_clock.state.game_at_anchor + (host - g_clock.state.host_at_anchor);
+  fable2::HostClockAnchor anchor;
+  const double value = fable2::HostClockRead(g_clock.state, game, host, time_base,
+                                             REXCVAR_GET(fable2_host_clock_test_lag_ms) / 1000.0, true, &anchor);
+  if (anchor == fable2::HostClockAnchor::kFirst)
+    REXLOG_INFO("Fable II: host clock: anchored at the game's first read, its clock at {:.3f} s (time base {:.3f} s), "
+                "given {:.3f} s", game, time_base, value);
+  else if (anchor == fable2::HostClockAnchor::kGameBehind)
+    REXLOG_INFO("Fable II: host clock: the game's clock is at {:.3f} s, the host's at {:.3f} s, anchored again", game,
+                before);
+  else if (anchor == fable2::HostClockAnchor::kTimeBase && g_clock.time_base_anchors++ < 20)
+    REXLOG_INFO("Fable II: host clock: {:.3f} s behind the time base ({:.3f} s; the game's clock {:.3f} s), anchored "
+                "there", time_base - before, time_base, game);
   ctx.f1.f64 = value;
   g_game_own.store(game, std::memory_order_relaxed);
   g_game_given.store(value, std::memory_order_relaxed);

@@ -247,7 +247,7 @@ std::string SectionText(const uint8_t* base) {
 // The game-to-render command ring that sub_8222AC38 allocates in (r31 there): base +4, capacity +8, the render
 // thread's read +12, its limit +16, its done position +24, the producer's write +32, its space limit +36, its
 // committed write +40, wrap mark +52, published to the render thread +60, the render thread's published done +64.
-bool IsRingWait(uint32_t lr) { return lr == 0x8222AD2C || lr == 0x8222ACAC; }
+bool IsRingWait(uint32_t lr) { return (lr | 0x80000000u) == 0x8222AD2C || (lr | 0x80000000u) == 0x8222ACAC; }
 
 std::string RingText(const uint8_t* base, uint32_t ring) {
   if (ring < 0x40000000u || ring >= 0xFFFF0000u) return "ring not read";
@@ -576,6 +576,7 @@ namespace fable2 {
 double GameClockOwn();
 double GameClockGiven();
 }
+double TimeBaseSeconds(const uint8_t* base);
 
 namespace {
 
@@ -594,9 +595,9 @@ double LoadF64(const uint8_t* base, uint32_t address) {
 std::string RenderTimesText(const uint8_t* base, double asked) {
   char text[400];
   std::snprintf(text, sizeof(text),
-                "asked %.3f s; the game's clock: its own %.3f s, given %.3f s; last update read per ring: %.3f, %.3f, "
-                "%.3f, %.3f s; time base origin %.0f, rate %.0f",
-                asked, fable2::GameClockOwn(), fable2::GameClockGiven(), LoadF64(base, 0x8335F610),
+                "asked %.3f s; the game's clock: its own %.3f s, given %.3f s, time base %.3f s; last update read per "
+                "ring: %.3f, %.3f, %.3f, %.3f s; time base origin %.0f, rate %.0f",
+                asked, fable2::GameClockOwn(), fable2::GameClockGiven(), TimeBaseSeconds(base), LoadF64(base, 0x8335F610),
                 LoadF64(base, 0x8335F618), LoadF64(base, 0x8335F620), LoadF64(base, 0x8335F628),
                 LoadF64(base, 0x83496EC0), LoadF64(base, 0x83496EC8));
   return text;

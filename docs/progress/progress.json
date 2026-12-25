@@ -19,15 +19,15 @@
  },
  "functions": {
   "total": 60355,
-  "native": 52,
+  "native": 54,
   "verified": 0,
   "library": 6762,
   "middleware": 7634,
-  "recompiled": 45907
+  "recompiled": 45905
  },
  "game_functions": {
   "total": 45907,
-  "native": 0,
+  "native": 2,
   "verified": 0
  },
  "engine_functions": {
@@ -36,10 +36,10 @@
  },
  "instructions": {
   "total": 4500085,
-  "native": 4428,
+  "native": 4887,
   "verified": 0,
   "library": 684565,
   "middleware": 499964,
-  "recompiled": 3311128
+  "recompiled": 3310669
  }
 }

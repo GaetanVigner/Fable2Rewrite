@@ -2393,7 +2393,7 @@ address,module,kind,instructions,state,handler,file
 82284208,default.xex (the game),game,3,recompiled,,
 82284218,default.xex (the game),game,56,recompiled,,
 82284300,default.xex (the game),game,82,recompiled,,
-82284448,default.xex (the game),game,26,recompiled,,
+82284448,default.xex (the game),game,26,native,Fable2IdSearch,id_search.cpp
 822844B0,default.xex (the game),game,22,recompiled,,
 82284508,default.xex (the game),game,145,recompiled,,
 82284750,default.xex (the game),game,47,recompiled,,
@@ -2777,7 +2777,7 @@ address,module,kind,instructions,state,handler,file
 822AA498,default.xex (the game),game,25,recompiled,,
 822AA500,default.xex (the game),game,40,recompiled,,
 822AA5A0,default.xex (the game),game,33,recompiled,,
-822AA628,default.xex (the game),game,433,recompiled,,
+822AA628,default.xex (the game),game,433,native,Fable2HdrHistogram,hdr_histogram.cpp
 822AACF8,default.xex (the game),game,28,recompiled,,
 822AAD68,default.xex (the game),game,29,recompiled,,
 822AADE0,default.xex (the game),game,117,recompiled,,

@@ -11,11 +11,11 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | System calls on `any360::sys` | 240 | 254 | 94% | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 0 | 45,907 | 0% | 0 more verified against the original in the sandbox |
+| Game functions rewritten in C++ | 2 | 45,907 | <0.01% | 0 more verified against the original in the sandbox |
 | Functions of the studio's engine, shared by its titles, rewritten in Any360 | 5 | 5 | 100% | of those recognised so far, not of the whole engine |
 | Library functions (SDK, middleware) replaced | 46 | 6,808 | 0.7% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,635 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 4,428 | 4,500,085 | 0.10% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 4,887 | 4,500,085 | 0.1% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -317,7 +317,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Module | Kind | Functions | Instructions | Native | Verified | Still recompiled | Native share |
 |---|---|---|---|---|---|---|---|
-| default.xex (the game) | game | 45,907 | 3,311,128 | 0 | 0 | 45,907 | 0% |
+| default.xex (the game) | game | 45,907 | 3,311,128 | 2 | 0 | 45,905 | <0.01% |
 | XDK D3DX and XGraphics (shader compiler) | library | 4,253 | 517,222 | 0 | 0 | 4,253 | 0% |
 | Havok Physics 5.1.0 | middleware | 4,885 | 309,946 | 1 | 0 | 4,884 | 0.02% |
 | Kynapse (AI) (version not established) | middleware | 1,807 | 117,853 | 0 | 0 | 1,807 | 0% |
@@ -364,7 +364,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | Lua 5.1.2 (hot copy patched by Lionhead): lua_type | middleware | 1 | 18 | 0 | 0 | 1 | 0% |
 | Lua 5.1.2 (hot copy patched by Lionhead): lua_pushvalue | middleware | 1 | 17 | 0 | 0 | 1 | 0% |
 
-<details><summary>The 52 rewritten functions</summary>
+<details><summary>The 54 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
@@ -383,9 +383,11 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `822225C8` | library functions among the game code | 5 | `D3dState` | xdk_natives.cpp |
 | `8222C3E8` | library functions among the game code | 15 | `CrtFloorNative` | xdk_natives.cpp |
 | `8226B018` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
+| `82284448` | default.xex (the game) | 26 | `Fable2IdSearch` | id_search.cpp |
 | `822955C0` | library functions among the game code | 15 | `CrtCeilNative` | xdk_natives.cpp |
 | `8229A778` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
 | `822A5F40` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
+| `822AA628` | default.xex (the game) | 433 | `Fable2HdrHistogram` | hdr_histogram.cpp |
 | `822C08C0` | library functions among the game code | 8 | `D3dState` | xdk_natives.cpp |
 | `822C0948` | library functions among the game code | 5 | `D3dState` | xdk_natives.cpp |
 | `822CD828` | library functions among the game code | 23 | `CrtStrncpy` | xdk_natives.cpp |

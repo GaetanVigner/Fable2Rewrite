@@ -49,15 +49,15 @@
   },
   "functions": {
    "total": 60355,
-   "native": 52,
+   "native": 54,
    "verified": 0,
    "library": 6762,
    "middleware": 7634,
-   "recompiled": 45907
+   "recompiled": 45905
   },
   "game_functions": {
    "total": 45907,
-   "native": 0,
+   "native": 2,
    "verified": 0
   }
  }

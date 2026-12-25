@@ -60,6 +60,7 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | XDK Xbox Live and voice (XOnline, XHV) | 387 | 22,831 | 0 | 0 | 387 |
 | XAPI (Win32 layer over the kernel and XAM) | 280 | 14,601 | 2 | 0 | 278 |
 | zlib 1.2.3 | 37 | 6,788 | 0 | 0 | 37 |
+| library functions among the game code | 56 | 3,860 | 26 | 0 | 30 |
 
 Third-party middleware the game links (physics, AI, scripting, video and the like) is neither the game's own code nor something Any360 provides. It is not rewritten function by function: it stays recompiled, or is replaced by the vendor's library for the target platform (or an open implementation) once the game's code around it is portable.
 
@@ -103,11 +104,11 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 ## 5. Game code as portable C++
 
-45,937 of 45,963 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+45,907 of 45,907 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
-| default.xex (the game) | 45,937 | 3,312,956 | 26 | 0 |
+| default.xex (the game) | 45,907 | 3,311,128 | 0 | 0 |
 
 Order of work: symbol recovery and library recognition first (they shrink this list), then leaf functions (no calls: each is checked alone), then their callers, module by module; every rewrite is bound over the recompiled function and proven equal in the guest sandbox before it replaces it (Any360's `pipeline/any360.py <title> select | decompile | bind | verify`).
 

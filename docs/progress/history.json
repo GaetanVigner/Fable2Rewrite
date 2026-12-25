@@ -51,13 +51,13 @@
    "total": 60355,
    "native": 52,
    "verified": 0,
-   "library": 6732,
+   "library": 6762,
    "middleware": 7634,
-   "recompiled": 45937
+   "recompiled": 45907
   },
   "game_functions": {
-   "total": 45963,
-   "native": 26,
+   "total": 45907,
+   "native": 0,
    "verified": 0
   }
  }

@@ -149,7 +149,7 @@ address,module,kind,instructions,state,handler,file
 8217A980,default.xex (the game),game,10,recompiled,,
 8217A9A8,default.xex (the game),game,29,recompiled,,
 8217AA20,default.xex (the game),game,67,recompiled,,
-8217AB30,default.xex (the game),game,9,native,CrtWcslen,xdk_natives.cpp
+8217AB30,library functions among the game code,library,9,native,CrtWcslen,xdk_natives.cpp
 8217AB58,default.xex (the game),game,33,recompiled,,
 8217ABE0,default.xex (the game),game,41,recompiled,,
 8217AC88,default.xex (the game),game,62,recompiled,,
@@ -285,15 +285,15 @@ address,module,kind,instructions,state,handler,file
 82188300,default.xex (the game),game,7,recompiled,,
 82188320,default.xex (the game),game,9,recompiled,,
 82188348,default.xex (the game),game,16,recompiled,,
-82188388,default.xex (the game),game,9,native,D3dState,xdk_natives.cpp
-821883B0,default.xex (the game),game,9,native,D3dState,xdk_natives.cpp
+82188388,library functions among the game code,library,9,native,D3dState,xdk_natives.cpp
+821883B0,library functions among the game code,library,9,native,D3dState,xdk_natives.cpp
 821883D8,default.xex (the game),game,9,recompiled,,
 82188400,default.xex (the game),game,9,recompiled,,
 82188428,default.xex (the game),game,9,recompiled,,
 82188450,default.xex (the game),game,7,recompiled,,
 82188470,default.xex (the game),game,9,recompiled,,
 82188498,default.xex (the game),game,9,recompiled,,
-821884C0,default.xex (the game),game,7,native,D3dState,xdk_natives.cpp
+821884C0,library functions among the game code,library,7,native,D3dState,xdk_natives.cpp
 821884E0,default.xex (the game),game,9,recompiled,,
 82188508,default.xex (the game),game,24,recompiled,,
 82188568,default.xex (the game),game,22,recompiled,,
@@ -365,7 +365,7 @@ address,module,kind,instructions,state,handler,file
 8218D730,default.xex (the game),game,42,recompiled,,
 8218D7D8,default.xex (the game),game,45,recompiled,,
 8218D890,default.xex (the game),game,69,recompiled,,
-8218D9A8,default.xex (the game),game,14,recompiled,,
+8218D9A8,library functions among the game code,library,14,library,,
 8218D9E0,default.xex (the game),game,8,recompiled,,
 8218DA00,default.xex (the game),game,75,recompiled,,
 8218DB30,default.xex (the game),game,104,recompiled,,
@@ -457,7 +457,7 @@ address,module,kind,instructions,state,handler,file
 821968B8,default.xex (the game),game,74,recompiled,,
 821969E0,default.xex (the game),game,140,recompiled,,
 82196C10,default.xex (the game),game,18,recompiled,,
-82196C58,default.xex (the game),game,2,recompiled,,
+82196C58,library functions among the game code,library,2,library,,
 82196C60,default.xex (the game),game,107,recompiled,,
 82196E10,default.xex (the game),game,27,recompiled,,
 82196E80,default.xex (the game),game,41,recompiled,,
@@ -546,7 +546,7 @@ address,module,kind,instructions,state,handler,file
 8219EA58,default.xex (the game),game,5,recompiled,,
 8219EA70,default.xex (the game),game,30,recompiled,,
 8219EAE8,default.xex (the game),game,90,recompiled,,
-8219EC50,default.xex (the game),game,76,recompiled,,
+8219EC50,library functions among the game code,library,76,library,,
 8219ED80,default.xex (the game),game,18,recompiled,,
 8219EDC8,default.xex (the game),game,14,recompiled,,
 8219EE00,default.xex (the game),game,47,recompiled,,
@@ -810,7 +810,7 @@ address,module,kind,instructions,state,handler,file
 821BFEF8,default.xex (the game),game,45,recompiled,,
 821BFFB0,default.xex (the game),game,3,recompiled,,
 821BFFC0,default.xex (the game),game,12,recompiled,,
-821BFFF0,default.xex (the game),game,9,native,D3dState,xdk_natives.cpp
+821BFFF0,library functions among the game code,library,9,native,D3dState,xdk_natives.cpp
 821C0018,default.xex (the game),game,35,recompiled,,
 821C00A8,default.xex (the game),game,44,recompiled,,
 821C0158,default.xex (the game),game,46,recompiled,,
@@ -1067,7 +1067,7 @@ address,module,kind,instructions,state,handler,file
 821DC168,default.xex (the game),game,3,recompiled,,
 821DC178,default.xex (the game),game,139,recompiled,,
 821DC3A8,default.xex (the game),game,150,recompiled,,
-821DC600,default.xex (the game),game,32,native,D3dState,xdk_natives.cpp
+821DC600,library functions among the game code,library,32,native,D3dState,xdk_natives.cpp
 821DC680,default.xex (the game),game,284,recompiled,,
 821DCAF0,default.xex (the game),game,104,recompiled,,
 821DCC90,default.xex (the game),game,104,recompiled,,
@@ -1246,7 +1246,7 @@ address,module,kind,instructions,state,handler,file
 821EE710,default.xex (the game),game,45,recompiled,,
 821EE7C8,default.xex (the game),game,36,recompiled,,
 821EE858,default.xex (the game),game,99,recompiled,,
-821EE9E8,default.xex (the game),game,6,recompiled,,
+821EE9E8,library functions among the game code,library,6,library,,
 821EEA00,default.xex (the game),game,30,recompiled,,
 821EEA78,default.xex (the game),game,6,recompiled,,
 821EEA90,default.xex (the game),game,31,recompiled,,
@@ -1292,7 +1292,7 @@ address,module,kind,instructions,state,handler,file
 821F3C08,default.xex (the game),game,6,recompiled,,
 821F3C20,default.xex (the game),game,2,recompiled,,
 821F3C28,default.xex (the game),game,22,recompiled,,
-821F3C80,default.xex (the game),game,99,recompiled,,
+821F3C80,library functions among the game code,library,99,library,,
 821F3E10,default.xex (the game),game,224,recompiled,,
 821F4190,default.xex (the game),game,78,recompiled,,
 821F42C8,default.xex (the game),game,33,recompiled,,
@@ -1360,11 +1360,11 @@ address,module,kind,instructions,state,handler,file
 821FA028,default.xex (the game),game,41,recompiled,,
 821FA0D0,default.xex (the game),game,304,recompiled,,
 821FA590,default.xex (the game),game,285,recompiled,,
-821FAA08,default.xex (the game),game,38,native,D3dState,xdk_natives.cpp
+821FAA08,library functions among the game code,library,38,native,D3dState,xdk_natives.cpp
 821FAAA0,default.xex (the game),game,64,recompiled,,
-821FABA0,default.xex (the game),game,35,native,D3dState,xdk_natives.cpp
+821FABA0,library functions among the game code,library,35,native,D3dState,xdk_natives.cpp
 821FAC30,default.xex (the game),game,241,recompiled,,
-821FAFF8,default.xex (the game),game,38,native,D3dState,xdk_natives.cpp
+821FAFF8,library functions among the game code,library,38,native,D3dState,xdk_natives.cpp
 821FB090,default.xex (the game),game,72,recompiled,,
 821FB1B0,default.xex (the game),game,220,recompiled,,
 821FB520,default.xex (the game),game,198,recompiled,,
@@ -1378,9 +1378,9 @@ address,module,kind,instructions,state,handler,file
 821FBE60,default.xex (the game),game,29,recompiled,,
 821FBED8,default.xex (the game),game,59,recompiled,,
 821FBFC8,default.xex (the game),game,31,recompiled,,
-821FC048,default.xex (the game),game,29,recompiled,,
+821FC048,library functions among the game code,library,29,library,,
 821FC0C0,default.xex (the game),game,76,recompiled,,
-821FC1F0,default.xex (the game),game,32,recompiled,,
+821FC1F0,library functions among the game code,library,32,library,,
 821FC270,default.xex (the game),game,44,recompiled,,
 821FC320,default.xex (the game),game,59,recompiled,,
 821FC410,default.xex (the game),game,35,recompiled,,
@@ -1394,11 +1394,11 @@ address,module,kind,instructions,state,handler,file
 821FD168,default.xex (the game),game,50,recompiled,,
 821FD230,default.xex (the game),game,217,recompiled,,
 821FD598,default.xex (the game),game,550,recompiled,,
-821FDE30,default.xex (the game),game,55,recompiled,,
+821FDE30,library functions among the game code,library,55,library,,
 821FDF10,default.xex (the game),game,247,recompiled,,
-821FE2F0,default.xex (the game),game,6,native,CrtGetExp,xdk_natives.cpp
+821FE2F0,library functions among the game code,library,6,native,CrtGetExp,xdk_natives.cpp
 821FE308,default.xex (the game),game,27,recompiled,,
-821FE378,default.xex (the game),game,315,recompiled,,
+821FE378,library functions among the game code,library,315,library,,
 821FE868,default.xex (the game),game,10,recompiled,,
 821FE890,default.xex (the game),game,61,recompiled,,
 821FE988,default.xex (the game),game,46,recompiled,,
@@ -1427,10 +1427,10 @@ address,module,kind,instructions,state,handler,file
 822001F8,default.xex (the game),game,291,recompiled,,
 82200688,default.xex (the game),game,25,recompiled,,
 822006F0,default.xex (the game),game,68,recompiled,,
-82200800,default.xex (the game),game,97,recompiled,,
+82200800,library functions among the game code,library,97,library,,
 82200988,default.xex (the game),game,103,recompiled,,
 82200B28,default.xex (the game),game,136,recompiled,,
-82200D48,default.xex (the game),game,8,native,CrtFinite,xdk_natives.cpp
+82200D48,library functions among the game code,library,8,native,CrtFinite,xdk_natives.cpp
 82200D68,default.xex (the game),game,65,recompiled,,
 82200E70,default.xex (the game),game,47,recompiled,,
 82200F30,default.xex (the game),game,108,recompiled,,
@@ -1473,7 +1473,7 @@ address,module,kind,instructions,state,handler,file
 82204D70,default.xex (the game),game,91,recompiled,,
 82204EE0,default.xex (the game),game,23,recompiled,,
 82204F40,default.xex (the game),game,103,recompiled,,
-822050E0,default.xex (the game),game,17,native,CrtIsnan,xdk_natives.cpp
+822050E0,library functions among the game code,library,17,native,CrtIsnan,xdk_natives.cpp
 82205128,default.xex (the game),game,586,recompiled,,
 82205A50,default.xex (the game),game,52,recompiled,,
 82205B20,default.xex (the game),game,151,recompiled,,
@@ -1493,7 +1493,7 @@ address,module,kind,instructions,state,handler,file
 82208178,default.xex (the game),game,173,recompiled,,
 82208430,default.xex (the game),game,6,recompiled,,
 82208448,default.xex (the game),game,97,recompiled,,
-822085D0,default.xex (the game),game,183,recompiled,,
+822085D0,library functions among the game code,library,183,library,,
 822088B0,default.xex (the game),game,37,recompiled,,
 82208948,default.xex (the game),game,65,recompiled,,
 82208A50,default.xex (the game),game,39,recompiled,,
@@ -1530,7 +1530,7 @@ address,module,kind,instructions,state,handler,file
 8220BC30,default.xex (the game),game,49,recompiled,,
 8220BCF8,default.xex (the game),game,56,recompiled,,
 8220BDD8,default.xex (the game),game,40,recompiled,,
-8220BE78,default.xex (the game),game,277,recompiled,,
+8220BE78,library functions among the game code,library,277,library,,
 8220C2D8,default.xex (the game),game,3,recompiled,,
 8220C2E8,default.xex (the game),game,463,recompiled,,
 8220CA28,default.xex (the game),game,137,recompiled,,
@@ -1633,7 +1633,7 @@ address,module,kind,instructions,state,handler,file
 8221ABF0,default.xex (the game),game,52,recompiled,,
 8221ACC0,default.xex (the game),game,52,recompiled,,
 8221AD90,default.xex (the game),game,110,recompiled,,
-8221AF48,default.xex (the game),game,126,recompiled,,
+8221AF48,library functions among the game code,library,126,library,,
 8221B140,default.xex (the game),game,548,recompiled,,
 8221B9D0,default.xex (the game),game,158,recompiled,,
 8221BC48,default.xex (the game),game,31,recompiled,,
@@ -1659,11 +1659,11 @@ address,module,kind,instructions,state,handler,file
 8221E5D0,default.xex (the game),game,43,recompiled,,
 8221E680,default.xex (the game),game,40,recompiled,,
 8221E720,default.xex (the game),game,270,recompiled,,
-8221EB58,default.xex (the game),game,7,recompiled,,
+8221EB58,library functions among the game code,library,7,library,,
 8221EB78,default.xex (the game),game,17,recompiled,,
 8221EBC0,default.xex (the game),game,23,recompiled,,
 8221EC20,default.xex (the game),game,133,recompiled,,
-8221EE38,default.xex (the game),game,3,recompiled,,
+8221EE38,library functions among the game code,library,3,library,,
 8221EE48,default.xex (the game),game,81,recompiled,,
 8221EF90,default.xex (the game),game,117,recompiled,,
 8221F168,default.xex (the game),game,2,recompiled,,
@@ -1713,7 +1713,7 @@ address,module,kind,instructions,state,handler,file
 82222388,default.xex (the game),game,30,recompiled,,
 82222400,default.xex (the game),game,78,recompiled,,
 82222538,default.xex (the game),game,35,recompiled,,
-822225C8,default.xex (the game),game,5,native,D3dState,xdk_natives.cpp
+822225C8,library functions among the game code,library,5,native,D3dState,xdk_natives.cpp
 822225E0,default.xex (the game),game,44,recompiled,,
 82222690,default.xex (the game),game,1,recompiled,,
 82222698,default.xex (the game),game,109,recompiled,,
@@ -1844,7 +1844,7 @@ address,module,kind,instructions,state,handler,file
 8222C210,default.xex (the game),game,21,recompiled,,
 8222C268,default.xex (the game),game,39,recompiled,,
 8222C308,default.xex (the game),game,56,recompiled,,
-8222C3E8,default.xex (the game),game,15,native,CrtFloorNative,xdk_natives.cpp
+8222C3E8,library functions among the game code,library,15,native,CrtFloorNative,xdk_natives.cpp
 8222C428,default.xex (the game),game,41,recompiled,,
 8222C4D0,default.xex (the game),game,56,recompiled,,
 8222C5B0,default.xex (the game),game,4,recompiled,,
@@ -1983,8 +1983,8 @@ address,module,kind,instructions,state,handler,file
 82239C20,default.xex (the game),game,54,recompiled,,
 82239CF8,default.xex (the game),game,29,recompiled,,
 82239D70,default.xex (the game),game,69,recompiled,,
-82239E88,default.xex (the game),game,56,recompiled,,
-82239F68,default.xex (the game),game,56,recompiled,,
+82239E88,library functions among the game code,library,56,library,,
+82239F68,library functions among the game code,library,56,library,,
 8223A048,default.xex (the game),game,40,recompiled,,
 8223A0E8,default.xex (the game),game,64,recompiled,,
 8223A1E8,default.xex (the game),game,971,recompiled,,
@@ -2029,7 +2029,7 @@ address,module,kind,instructions,state,handler,file
 8223F178,default.xex (the game),game,26,recompiled,,
 8223F1E0,default.xex (the game),game,284,recompiled,,
 8223F650,default.xex (the game),game,142,recompiled,,
-8223F888,default.xex (the game),game,57,recompiled,,
+8223F888,library functions among the game code,library,57,library,,
 8223F970,default.xex (the game),game,7,recompiled,,
 8223F990,default.xex (the game),game,731,recompiled,,
 82240508,default.xex (the game),game,28,recompiled,,
@@ -2086,7 +2086,7 @@ address,module,kind,instructions,state,handler,file
 822606B0,default.xex (the game),game,56,recompiled,,
 82260790,default.xex (the game),game,30,recompiled,,
 82260808,default.xex (the game),game,62,recompiled,,
-82260900,default.xex (the game),game,2,recompiled,,
+82260900,library functions among the game code,library,2,library,,
 82260908,default.xex (the game),game,28,recompiled,,
 82260978,default.xex (the game),game,4,recompiled,,
 82260988,default.xex (the game),game,83,recompiled,,
@@ -2141,7 +2141,7 @@ address,module,kind,instructions,state,handler,file
 82265B58,default.xex (the game),game,16,recompiled,,
 82265B98,default.xex (the game),game,10,recompiled,,
 82265BC0,default.xex (the game),game,53,recompiled,,
-82265C98,default.xex (the game),game,18,recompiled,,
+82265C98,library functions among the game code,library,18,library,,
 82265CE0,default.xex (the game),game,100,recompiled,,
 82265E70,default.xex (the game),game,47,recompiled,,
 82265F30,default.xex (the game),game,7,recompiled,,
@@ -2205,7 +2205,7 @@ address,module,kind,instructions,state,handler,file
 8226AEB8,default.xex (the game),game,17,recompiled,,
 8226AF00,default.xex (the game),game,33,recompiled,,
 8226AF88,default.xex (the game),game,36,recompiled,,
-8226B018,default.xex (the game),game,7,native,D3dState,xdk_natives.cpp
+8226B018,library functions among the game code,library,7,native,D3dState,xdk_natives.cpp
 8226B038,default.xex (the game),game,24,recompiled,,
 8226B098,default.xex (the game),game,329,recompiled,,
 8226B5C0,default.xex (the game),game,145,recompiled,,
@@ -2354,7 +2354,7 @@ address,module,kind,instructions,state,handler,file
 8227E308,default.xex (the game),game,179,recompiled,,
 8227E5D8,default.xex (the game),game,499,recompiled,,
 8227EDA8,default.xex (the game),game,54,recompiled,,
-8227EE80,default.xex (the game),game,57,recompiled,,
+8227EE80,library functions among the game code,library,57,library,,
 8227EF68,default.xex (the game),game,32,recompiled,,
 8227EFE8,default.xex (the game),game,50,recompiled,,
 8227F0B0,default.xex (the game),game,311,recompiled,,
@@ -2536,7 +2536,7 @@ address,module,kind,instructions,state,handler,file
 822933D8,default.xex (the game),game,100,recompiled,,
 82293568,default.xex (the game),game,252,recompiled,,
 82293968,default.xex (the game),game,218,recompiled,,
-82293CD0,default.xex (the game),game,53,recompiled,,
+82293CD0,library functions among the game code,library,53,library,,
 82293DA8,default.xex (the game),game,70,recompiled,,
 82293EC0,default.xex (the game),game,87,recompiled,,
 82294020,default.xex (the game),game,52,recompiled,,
@@ -2552,7 +2552,7 @@ address,module,kind,instructions,state,handler,file
 82295020,default.xex (the game),game,65,recompiled,,
 82295128,default.xex (the game),game,21,recompiled,,
 82295180,default.xex (the game),game,271,recompiled,,
-822955C0,default.xex (the game),game,15,native,CrtCeilNative,xdk_natives.cpp
+822955C0,library functions among the game code,library,15,native,CrtCeilNative,xdk_natives.cpp
 82295600,default.xex (the game),game,121,recompiled,,
 822957E8,default.xex (the game),game,2,recompiled,,
 822957F0,default.xex (the game),game,75,recompiled,,
@@ -2594,7 +2594,7 @@ address,module,kind,instructions,state,handler,file
 8229A488,default.xex (the game),game,36,recompiled,,
 8229A518,default.xex (the game),game,141,recompiled,,
 8229A750,default.xex (the game),game,9,recompiled,,
-8229A778,default.xex (the game),game,7,native,D3dState,xdk_natives.cpp
+8229A778,library functions among the game code,library,7,native,D3dState,xdk_natives.cpp
 8229A798,default.xex (the game),game,144,recompiled,,
 8229A9D8,default.xex (the game),game,46,recompiled,,
 8229AA90,default.xex (the game),game,32,recompiled,,
@@ -2729,7 +2729,7 @@ address,module,kind,instructions,state,handler,file
 822A5BA8,default.xex (the game),game,63,recompiled,,
 822A5CA8,default.xex (the game),game,124,recompiled,,
 822A5E98,default.xex (the game),game,42,recompiled,,
-822A5F40,default.xex (the game),game,7,native,D3dState,xdk_natives.cpp
+822A5F40,library functions among the game code,library,7,native,D3dState,xdk_natives.cpp
 822A5F60,default.xex (the game),game,7,recompiled,,
 822A5F80,default.xex (the game),game,229,recompiled,,
 822A6318,default.xex (the game),game,61,recompiled,,
@@ -2907,7 +2907,7 @@ address,module,kind,instructions,state,handler,file
 822B9A90,default.xex (the game),game,156,recompiled,,
 822B9D00,default.xex (the game),game,52,recompiled,,
 822B9DD0,default.xex (the game),game,329,recompiled,,
-822BA2F8,default.xex (the game),game,107,recompiled,,
+822BA2F8,library functions among the game code,library,107,library,,
 822BA4A8,default.xex (the game),game,17,recompiled,,
 822BA4F0,default.xex (the game),game,65,recompiled,,
 822BA5F8,default.xex (the game),game,2147,recompiled,,
@@ -2978,11 +2978,11 @@ address,module,kind,instructions,state,handler,file
 822C0848,default.xex (the game),game,9,recompiled,,
 822C0870,default.xex (the game),game,9,recompiled,,
 822C0898,default.xex (the game),game,9,recompiled,,
-822C08C0,default.xex (the game),game,8,native,D3dState,xdk_natives.cpp
+822C08C0,library functions among the game code,library,8,native,D3dState,xdk_natives.cpp
 822C08E0,default.xex (the game),game,5,recompiled,,
 822C08F8,default.xex (the game),game,2,recompiled,,
 822C0900,default.xex (the game),game,18,recompiled,,
-822C0948,default.xex (the game),game,5,native,D3dState,xdk_natives.cpp
+822C0948,library functions among the game code,library,5,native,D3dState,xdk_natives.cpp
 822C0960,default.xex (the game),game,31,recompiled,,
 822C09E0,default.xex (the game),game,74,recompiled,,
 822C0B08,default.xex (the game),game,189,recompiled,,
@@ -3067,7 +3067,7 @@ address,module,kind,instructions,state,handler,file
 822C9298,default.xex (the game),game,3,recompiled,,
 822C92A8,default.xex (the game),game,51,recompiled,,
 822C9378,default.xex (the game),game,1,recompiled,,
-822C9380,default.xex (the game),game,15,recompiled,,
+822C9380,library functions among the game code,library,15,library,,
 822C93C0,default.xex (the game),game,484,recompiled,,
 822C9B50,default.xex (the game),game,177,recompiled,,
 822C9E18,default.xex (the game),game,25,recompiled,,
@@ -3114,7 +3114,7 @@ address,module,kind,instructions,state,handler,file
 822CD400,default.xex (the game),game,100,recompiled,,
 822CD590,default.xex (the game),game,159,recompiled,,
 822CD810,default.xex (the game),game,6,recompiled,,
-822CD828,default.xex (the game),game,23,native,CrtStrncpy,xdk_natives.cpp
+822CD828,library functions among the game code,library,23,native,CrtStrncpy,xdk_natives.cpp
 822CD888,default.xex (the game),game,2,recompiled,,
 822CD890,default.xex (the game),game,34,recompiled,,
 822CD918,default.xex (the game),game,27,recompiled,,
@@ -3246,7 +3246,7 @@ address,module,kind,instructions,state,handler,file
 822D71A0,default.xex (the game),game,106,recompiled,,
 822D7348,default.xex (the game),game,47,recompiled,,
 822D7408,default.xex (the game),game,36,recompiled,,
-822D74A0,default.xex (the game),game,25,recompiled,,
+822D74A0,library functions among the game code,library,25,library,,
 822D7508,default.xex (the game),game,8,recompiled,,
 822D7528,default.xex (the game),game,44,recompiled,,
 822D75D8,default.xex (the game),game,68,recompiled,,
@@ -26370,9 +26370,9 @@ address,module,kind,instructions,state,handler,file
 82B8BC08,default.xex (the game),game,166,recompiled,,
 82B8BEA0,default.xex (the game),game,179,recompiled,,
 82B8C170,default.xex (the game),game,22,recompiled,,
-82B8C1C8,default.xex (the game),game,461,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1,engine_natives.cpp
+82B8C1C8,library functions among the game code,library,461,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1,engine_natives.cpp
 82B8C900,default.xex (the game),game,451,recompiled,,
-82B8D010,default.xex (the game),game,976,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA,engine_natives.cpp
+82B8D010,library functions among the game code,library,976,native,ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA,engine_natives.cpp
 82B8DFA0,default.xex (the game),game,224,recompiled,,
 82B8E320,default.xex (the game),game,494,recompiled,,
 82B8EBD0,default.xex (the game),game,119,recompiled,,
@@ -26395,9 +26395,9 @@ address,module,kind,instructions,state,handler,file
 82B90720,default.xex (the game),game,3,recompiled,,
 82B90730,default.xex (the game),game,3,recompiled,,
 82B90740,default.xex (the game),game,3,recompiled,,
-82B90750,default.xex (the game),game,3,recompiled,,
-82B90760,default.xex (the game),game,3,recompiled,,
-82B90770,default.xex (the game),game,3,recompiled,,
+82B90750,library functions among the game code,library,3,library,,
+82B90760,library functions among the game code,library,3,library,,
+82B90770,library functions among the game code,library,3,library,,
 82B90780,XDK D3D runtime,library,23,library,,
 82B907E0,XDK D3D runtime,library,3,library,,
 82B907F0,XDK D3D runtime,library,23,library,,
@@ -30478,7 +30478,7 @@ address,module,kind,instructions,state,handler,file
 82C5F118,default.xex (the game),game,26,recompiled,,
 82C5F180,default.xex (the game),game,13,recompiled,,
 82C5F1B8,default.xex (the game),game,72,recompiled,,
-82C5F2D8,default.xex (the game),game,22,native,ANY360_ENGINE_BIND_LIONHEAD_CLAMP,engine_natives.cpp
+82C5F2D8,library functions among the game code,library,22,native,ANY360_ENGINE_BIND_LIONHEAD_CLAMP,engine_natives.cpp
 82C5F330,default.xex (the game),game,67,recompiled,,
 82C5F440,default.xex (the game),game,12,recompiled,,
 82C5F470,default.xex (the game),game,15,recompiled,,
@@ -30503,7 +30503,7 @@ address,module,kind,instructions,state,handler,file
 82C60100,default.xex (the game),game,13,recompiled,,
 82C60138,default.xex (the game),game,2,recompiled,,
 82C60140,default.xex (the game),game,16,recompiled,,
-82C60180,default.xex (the game),game,126,native,ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK,engine_natives.cpp
+82C60180,library functions among the game code,library,126,native,ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK,engine_natives.cpp
 82C60378,default.xex (the game),game,33,recompiled,,
 82C60400,default.xex (the game),game,22,recompiled,,
 82C60458,default.xex (the game),game,39,recompiled,,
@@ -30556,7 +30556,7 @@ address,module,kind,instructions,state,handler,file
 82C61280,default.xex (the game),game,47,recompiled,,
 82C61340,default.xex (the game),game,34,recompiled,,
 82C613C8,default.xex (the game),game,1,recompiled,,
-82C613D0,default.xex (the game),game,138,native,ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE,engine_natives.cpp
+82C613D0,library functions among the game code,library,138,native,ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE,engine_natives.cpp
 82C615F8,default.xex (the game),game,16,recompiled,,
 82C61638,default.xex (the game),game,16,recompiled,,
 82C61678,default.xex (the game),game,2,recompiled,,
@@ -45707,7 +45707,7 @@ address,module,kind,instructions,state,handler,file
 82FFF9C8,default.xex (the game),game,92,recompiled,,
 82FFFA50,default.xex (the game),game,53,recompiled,,
 82FFFAA8,default.xex (the game),game,71,recompiled,,
-82FFFB40,default.xex (the game),game,37,recompiled,,
+82FFFB40,library functions among the game code,library,37,library,,
 82FFFB68,default.xex (the game),game,32,recompiled,,
 82FFFBA8,C runtime (CRT),library,71,library,,
 83000200,C runtime (CRT),library,179,library,,
@@ -45813,7 +45813,7 @@ address,module,kind,instructions,state,handler,file
 83004E60,default.xex (the game),game,15,recompiled,,
 83004EA0,default.xex (the game),game,1,recompiled,,
 83004EA8,default.xex (the game),game,33,recompiled,,
-83004F30,default.xex (the game),game,15,recompiled,,
+83004F30,library functions among the game code,library,15,library,,
 83004F70,default.xex (the game),game,52,recompiled,,
 83005040,default.xex (the game),game,35,recompiled,,
 830050D0,default.xex (the game),game,117,recompiled,,

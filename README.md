@@ -44,7 +44,7 @@ Not measured yet.
 | **System calls** | 240 of 254 on `any360::sys`, 11 more in Any360 but not bound yet (ReXGlue answers them), 3 stubs |
 | **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 26 of 45,963 functions rewritten in C++ (0.06%) |
+| **Game code** | 0 of 45,907 functions rewritten in C++ (0%) |
 
 Updated 2026-12-25, built and tested with Any360 0.1.1440 (42db4235). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->

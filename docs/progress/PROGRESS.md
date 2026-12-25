@@ -11,8 +11,8 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | System calls on `any360::sys` | 240 | 254 | 94% | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 26 | 45,963 | 0.06% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 25 | 6,757 | 0.4% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 0 | 45,907 | 0% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 51 | 6,813 | 0.7% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 7,635 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 4,428 | 4,500,085 | 0.10% | PowerPC instructions of the original |
 
@@ -316,7 +316,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Module | Kind | Functions | Instructions | Native | Verified | Still recompiled | Native share |
 |---|---|---|---|---|---|---|---|
-| default.xex (the game) | game | 45,963 | 3,314,988 | 26 | 0 | 45,937 | 0.06% |
+| default.xex (the game) | game | 45,907 | 3,311,128 | 0 | 0 | 45,907 | 0% |
 | XDK D3DX and XGraphics (shader compiler) | library | 4,253 | 517,222 | 0 | 0 | 4,253 | 0% |
 | Havok Physics 5.1.0 | middleware | 4,885 | 309,946 | 1 | 0 | 4,884 | 0.02% |
 | Kynapse (AI) (version not established) | middleware | 1,807 | 117,853 | 0 | 0 | 1,807 | 0% |
@@ -329,6 +329,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | Bink video | middleware | 104 | 15,089 | 0 | 0 | 104 | 0% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 280 | 14,601 | 2 | 0 | 278 | 0.7% |
 | zlib 1.2.3 | library | 37 | 6,788 | 0 | 0 | 37 | 0% |
+| library functions among the game code | library | 56 | 3,860 | 26 | 0 | 30 | 46% |
 | Lua 5.1.2 (hot copy patched by Lionhead): luaV_execute | middleware | 1 | 1,143 | 0 | 0 | 1 | 0% |
 | Lua 5.1.2 (hot copy patched by Lionhead): luaD_precall | middleware | 1 | 190 | 0 | 0 | 1 | 0% |
 | Lua 5.1.2 (hot copy patched by Lionhead): luaV_settable | middleware | 1 | 141 | 0 | 0 | 1 | 0% |
@@ -365,29 +366,29 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
-| `8217AB30` | default.xex (the game) | 9 | `CrtWcslen` | xdk_natives.cpp |
-| `82188388` | default.xex (the game) | 9 | `D3dState` | xdk_natives.cpp |
-| `821883B0` | default.xex (the game) | 9 | `D3dState` | xdk_natives.cpp |
-| `821884C0` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
-| `821BFFF0` | default.xex (the game) | 9 | `D3dState` | xdk_natives.cpp |
-| `821DC600` | default.xex (the game) | 32 | `D3dState` | xdk_natives.cpp |
-| `821FAA08` | default.xex (the game) | 38 | `D3dState` | xdk_natives.cpp |
-| `821FABA0` | default.xex (the game) | 35 | `D3dState` | xdk_natives.cpp |
-| `821FAFF8` | default.xex (the game) | 38 | `D3dState` | xdk_natives.cpp |
-| `821FE2F0` | default.xex (the game) | 6 | `CrtGetExp` | xdk_natives.cpp |
-| `82200D48` | default.xex (the game) | 8 | `CrtFinite` | xdk_natives.cpp |
-| `822050E0` | default.xex (the game) | 17 | `CrtIsnan` | xdk_natives.cpp |
-| `822225C8` | default.xex (the game) | 5 | `D3dState` | xdk_natives.cpp |
-| `8222C3E8` | default.xex (the game) | 15 | `CrtFloorNative` | xdk_natives.cpp |
-| `8226B018` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
-| `822955C0` | default.xex (the game) | 15 | `CrtCeilNative` | xdk_natives.cpp |
-| `8229A778` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
-| `822A5F40` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
-| `822C08C0` | default.xex (the game) | 8 | `D3dState` | xdk_natives.cpp |
-| `822C0948` | default.xex (the game) | 5 | `D3dState` | xdk_natives.cpp |
-| `822CD828` | default.xex (the game) | 23 | `CrtStrncpy` | xdk_natives.cpp |
-| `82B8C1C8` | default.xex (the game) | 461 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1` | engine_natives.cpp |
-| `82B8D010` | default.xex (the game) | 976 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA` | engine_natives.cpp |
+| `8217AB30` | library functions among the game code | 9 | `CrtWcslen` | xdk_natives.cpp |
+| `82188388` | library functions among the game code | 9 | `D3dState` | xdk_natives.cpp |
+| `821883B0` | library functions among the game code | 9 | `D3dState` | xdk_natives.cpp |
+| `821884C0` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
+| `821BFFF0` | library functions among the game code | 9 | `D3dState` | xdk_natives.cpp |
+| `821DC600` | library functions among the game code | 32 | `D3dState` | xdk_natives.cpp |
+| `821FAA08` | library functions among the game code | 38 | `D3dState` | xdk_natives.cpp |
+| `821FABA0` | library functions among the game code | 35 | `D3dState` | xdk_natives.cpp |
+| `821FAFF8` | library functions among the game code | 38 | `D3dState` | xdk_natives.cpp |
+| `821FE2F0` | library functions among the game code | 6 | `CrtGetExp` | xdk_natives.cpp |
+| `82200D48` | library functions among the game code | 8 | `CrtFinite` | xdk_natives.cpp |
+| `822050E0` | library functions among the game code | 17 | `CrtIsnan` | xdk_natives.cpp |
+| `822225C8` | library functions among the game code | 5 | `D3dState` | xdk_natives.cpp |
+| `8222C3E8` | library functions among the game code | 15 | `CrtFloorNative` | xdk_natives.cpp |
+| `8226B018` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
+| `822955C0` | library functions among the game code | 15 | `CrtCeilNative` | xdk_natives.cpp |
+| `8229A778` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
+| `822A5F40` | library functions among the game code | 7 | `D3dState` | xdk_natives.cpp |
+| `822C08C0` | library functions among the game code | 8 | `D3dState` | xdk_natives.cpp |
+| `822C0948` | library functions among the game code | 5 | `D3dState` | xdk_natives.cpp |
+| `822CD828` | library functions among the game code | 23 | `CrtStrncpy` | xdk_natives.cpp |
+| `82B8C1C8` | library functions among the game code | 461 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1` | engine_natives.cpp |
+| `82B8D010` | library functions among the game code | 976 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA` | engine_natives.cpp |
 | `82B908D0` | XDK D3D runtime | 33 | `D3dState` | xdk_natives.cpp |
 | `82B90B18` | XDK D3D runtime | 9 | `D3dState` | xdk_natives.cpp |
 | `82B90B90` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
@@ -397,9 +398,9 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `82B90FC0` | XDK D3D runtime | 16 | `D3dState` | xdk_natives.cpp |
 | `82B91278` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
 | `82B93150` | XDK D3D runtime | 33 | `D3dBufferAppend` | xdk_natives.cpp |
-| `82C5F2D8` | default.xex (the game) | 22 | `ANY360_ENGINE_BIND_LIONHEAD_CLAMP` | engine_natives.cpp |
-| `82C60180` | default.xex (the game) | 126 | `ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK` | engine_natives.cpp |
-| `82C613D0` | default.xex (the game) | 138 | `ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE` | engine_natives.cpp |
+| `82C5F2D8` | library functions among the game code | 22 | `ANY360_ENGINE_BIND_LIONHEAD_CLAMP` | engine_natives.cpp |
+| `82C60180` | library functions among the game code | 126 | `ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK` | engine_natives.cpp |
+| `82C613D0` | library functions among the game code | 138 | `ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE` | engine_natives.cpp |
 | `82CA3980` | C runtime (CRT) | 15 | `CrtStrchr` | xdk_natives.cpp |
 | `82CA3B30` | C runtime (CRT) | 3 | `CrtParseNative` | xdk_natives.cpp |
 | `82CA5FF0` | C runtime (CRT) | 188 | `CrtParseNative` | xdk_natives.cpp |

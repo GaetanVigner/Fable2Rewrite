@@ -209,6 +209,7 @@ struct YieldRun {
   Clock::time_point start{}, last{};
   uint32_t owner = 0, owner_next = 0;
   std::string section;
+  std::string ring;
   bool logged = false;
 };
 thread_local YieldRun t_yield_run;
@@ -243,6 +244,42 @@ std::string SectionText(const uint8_t* base) {
   return text;
 }
 
+// The game-to-render command ring that sub_8222AC38 allocates in (r31 there): base +4, capacity +8, the render
+// thread's read +12, its limit +16, its done position +24, the producer's write +32, its space limit +36, its
+// committed write +40, wrap mark +52, published to the render thread +60, the render thread's published done +64.
+bool IsRingWait(uint32_t lr) { return lr == 0x8222AD2C || lr == 0x8222ACAC; }
+
+std::string RingText(const uint8_t* base, uint32_t ring) {
+  if (ring < 0x40000000u || ring >= 0xFFFF0000u) return "ring not read";
+  char text[200];
+  std::snprintf(text, sizeof(text),
+                "ring %08X: capacity %u, read %d, limit %d, done %d, write %d, space %d, committed %d, wrap %d, "
+                "published %d, done published %d",
+                ring, LoadU32(base, ring + 8), int32_t(LoadU32(base, ring + 12)), int32_t(LoadU32(base, ring + 16)),
+                int32_t(LoadU32(base, ring + 24)), int32_t(LoadU32(base, ring + 32)),
+                int32_t(LoadU32(base, ring + 36)), int32_t(LoadU32(base, ring + 40)),
+                int32_t(LoadU32(base, ring + 52)), int32_t(LoadU32(base, ring + 60)),
+                int32_t(LoadU32(base, ring + 64)));
+  return text;
+}
+
+std::string YieldSitesText(double seconds);
+std::atomic<int64_t> g_sites_since{0};
+
+// Every 5 s from any thread that yields, so the sites are logged when the game loop does not tick too.
+void LogYieldSites() {
+  const int64_t now = Clock::now().time_since_epoch().count();
+  int64_t since = g_sites_since.load(std::memory_order_relaxed);
+  if (since == 0) {
+    g_sites_since.compare_exchange_strong(since, now);
+    return;
+  }
+  const double seconds = std::chrono::duration<double>(Clock::duration(now - since)).count();
+  if (seconds < 5.0 || !g_sites_since.compare_exchange_strong(since, now)) return;
+  REXLOG_INFO("Fable II: yields other than the tick wait's (sub_82CBD098, and sub_82CC2028 SleepEx with 0 ms), a "
+              "second by return address (and the one above it): {}", YieldSitesText(seconds));
+}
+
 uint32_t GuestThreadId(const PPCContext& ctx, const uint8_t* base) {
   return LoadU32(base, LoadU32(base, ctx.r13.u32 + 256) + 332);
 }
@@ -258,12 +295,15 @@ void OtherYield(PPCContext& ctx, uint8_t* base, bool sleep, void (*call)(PPCCont
     run.owner = LoadU32(base, kDeviceOwner);
     run.owner_next = LoadU32(base, kDeviceOwnerNext);
     run.section.clear();
+    run.ring = IsRingWait(uint32_t(key >> 32) & 0x7FFFFFFFu) ? RingText(base, ctx.r31.u32) : std::string();
     run.logged = false;
   } else if (run.section.empty() && start - run.start > std::chrono::milliseconds(1)) {
     run.section = SectionText(base);
   }
   const uint32_t thread = GuestThreadId(ctx, base);
+  const uint32_t ring = ctx.r31.u32;
   call(ctx, base);
+  LogYieldSites();
   const auto end = Clock::now();
   run.last = end;
   if (site < 0) {
@@ -281,10 +321,12 @@ void OtherYield(PPCContext& ctx, uint8_t* base, bool sleep, void (*call)(PPCCont
       g_long_waits_logged.fetch_add(1, std::memory_order_relaxed) < 60) {
     run.logged = true;
     REXLOG_INFO("Fable II: a yield wait of thread {:08X} at {} {:08X} (above {:08X}) past 50 ms; at its start "
-                "83360188 = {:08X}, 8336018C = {:08X}; now {:08X}, {:08X}; after 1 ms: {}; now: {}",
+                "83360188 = {:08X}, 8336018C = {:08X}; now {:08X}, {:08X}; after 1 ms: {}; now: {}{}{}{}",
                 thread, sleep ? "SleepEx(0)" : "82CBD098", uint32_t(key >> 32) & 0x7FFFFFFFu, uint32_t(key),
                 run.owner, run.owner_next, LoadU32(base, kDeviceOwner), LoadU32(base, kDeviceOwnerNext),
-                run.section.empty() ? std::string("not read") : run.section, SectionText(base));
+                run.section.empty() ? std::string("not read") : run.section, SectionText(base),
+                run.ring.empty() ? "" : "; at its start: ", run.ring,
+                run.ring.empty() ? std::string() : "; now: " + RingText(base, ring));
   }
 }
 
@@ -422,7 +464,6 @@ void CountTicks(uint32_t last_tick) {
               g_late_most_ns / 1e6, g_late_over_ms, g_sleep_over[0].exchange(0), g_sleep_over[1].exchange(0),
               g_sleep_over[2].exchange(0), g_sleep_over[3].exchange(0));
   REXLOG_INFO("Fable II: game loop clock between two waits: {}", LoopClockText());
-  REXLOG_INFO("Fable II: yields other than the tick wait's (sub_82CBD098, and sub_82CC2028 SleepEx with 0 ms), a second by return address (and the one above it): {}", YieldSitesText(seconds));
   g_late_count = g_late_ns = g_late_most_ns = g_late_over_ms = 0;
 }
 

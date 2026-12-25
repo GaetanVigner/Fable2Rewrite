@@ -40,6 +40,8 @@ REXCVAR_DEFINE_INT32(fable2_game_interval, 0, "Fable II",
                      "The game's own presentation interval, set before its device is made: 0 its choice (2), 1 to 3");
 REXCVAR_DEFINE_BOOL(fable2_host_clock, true, "Fable II",
                     "The game's frame time follows the host's clock instead of its presents times its interval");
+REXCVAR_DEFINE_INT32(fable2_host_clock_test_lag_ms, 0, "Fable II",
+                     "Test only: the host clock anchors this many ms behind the game's first read (0: off)");
 REXCVAR_DEFINE_BOOL(fable2_game_immediate, true, "Fable II",
                     "With fable2_host_clock: the game's device presents without the vblank (false: its interval)");
 
@@ -151,11 +153,12 @@ extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
     if (g_clock.anchored)
       REXLOG_INFO("Fable II: host clock: the game's clock is at {:.3f} s, the host's at {:.3f} s, anchored again", game,
                   value);
+    const double lag = g_clock.anchored ? 0.0 : REXCVAR_GET(fable2_host_clock_test_lag_ms) / 1000.0;
     g_clock.anchored = true;
-    g_clock.game_at_anchor = game;
+    g_clock.game_at_anchor = game - lag;
     g_clock.host_at_anchor = now;
-    g_clock.last = std::min(g_clock.last, game);
-    value = game;
+    g_clock.last = std::min(g_clock.last, game - lag);
+    value = game - lag;
   }
   if (value < g_clock.last) value = g_clock.last;
   g_clock.last = value;

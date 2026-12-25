@@ -41,12 +41,12 @@ Not measured yet.
 
 | | Where it stands |
 |---|---|
-| **System calls** | 254 of 254 on `any360::sys` |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features |
+| **System calls** | 240 of 254 on `any360::sys`, 11 more in Any360 but not bound yet (ReXGlue answers them), 3 stubs |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 0 of 60,355 functions rewritten in C++ (0%) |
+| **Game code** | 26 of 45,963 functions rewritten in C++ (0.06%) |
 
-Updated 2026-12-18, built and tested with Any360 0.1.898 (d0a392df). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-25, built and tested with Any360 0.1.1440 (42db4235). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 <!-- title_readme:stages begin 10839a12 -->
@@ -75,7 +75,7 @@ Offline audit of main against Any360 0.1.1452 (2026-12-25): of the game's 254 im
 - **Controller input:** goes through `any360::sys` (all groups, `SetDefaultSystemGroups("all")`) and Any360's input lock. There is no port-local input layer: `src/input_stats.cpp` only counts calls behind `--fable2_input_stats`.
 - **Button prompts:** not on Any360's glyph pages yet. The game draws its own Xbox button art, and the port has no glyph recognition (to write: the title-specific part only).
 
-<!-- title_readme:built-on begin 2d3aab28 -->
+<!-- title_readme:built-on begin af980d5e -->
 ## Built on
 
 - **[Any360](https://github.com/GaetanVigner/Any360)**, the runtime: a system layer, a Vulkan renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next.
@@ -93,6 +93,11 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 - [Mirror's Edge](https://github.com/GaetanVigner/MirrorsEdgeRewrite)
 - [WWE SmackDown vs. Raw 2009](https://github.com/GaetanVigner/SvR2009Rewrite)
 - [Split/Second](https://github.com/GaetanVigner/SplitSecondRewrite)
+- [Far Cry 3](https://github.com/GaetanVigner/FarCry3Rewrite)
+- [Forza Motorsport 2](https://github.com/GaetanVigner/Forza2Rewrite)
+- [Fable II](https://github.com/GaetanVigner/Fable2Rewrite) (this repository)
+- [Grand Theft Auto IV](https://github.com/GaetanVigner/GTA4Rewrite)
+- [Burnout Paradise](https://github.com/GaetanVigner/BurnoutParadiseRewrite)
 
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 

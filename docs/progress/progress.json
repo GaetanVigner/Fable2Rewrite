@@ -1,39 +1,41 @@
 {
  "title": "Fable II",
- "date": "2026-12-18",
- "any360": "0.1.898 (d0a392df)",
+ "date": "2026-12-25",
+ "any360": "0.1.1440 (42db4235)",
  "system_calls": {
   "total": 254,
-  "any360": 254,
+  "any360": 240,
+  "opt-in": 0,
   "ready": 0,
+  "unbound": 11,
   "runtime": 0,
-  "stub": 0,
+  "stub": 3,
   "missing": 0
  },
  "gpu_units": {
-  "total": 285,
+  "total": 286,
   "native": 285,
   "bound": true
  },
  "functions": {
   "total": 60355,
-  "native": 0,
+  "native": 52,
   "verified": 0,
-  "library": 0,
-  "middleware": 0,
-  "recompiled": 60355
+  "library": 6732,
+  "middleware": 7634,
+  "recompiled": 45937
  },
  "game_functions": {
-  "total": 60355,
-  "native": 0,
+  "total": 45963,
+  "native": 26,
   "verified": 0
  },
  "instructions": {
   "total": 4500085,
-  "native": 0,
+  "native": 4428,
   "verified": 0,
-  "library": 0,
-  "middleware": 0,
-  "recompiled": 4500085
+  "library": 682737,
+  "middleware": 499964,
+  "recompiled": 3312956
  }
 }

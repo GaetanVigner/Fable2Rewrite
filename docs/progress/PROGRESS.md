@@ -1,6 +1,6 @@
 # Fable II: rewrite progress
 
-Generated on 2026-12-18 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.898 (d0a392df). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1440 (42db4235). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -8,29 +8,29 @@ Generated on 2026-12-18 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 
 | Axis | Done | Of | Share | Notes |
 |---|---|---|---|---|
-| System calls on `any360::sys` | 254 | 254 | 100% | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
-| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 285 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
+| System calls on `any360::sys` | 240 | 254 | 94% | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
+| Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 0 | 60,355 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 0 | 0 | 0% | replaced as units, not decompiled |
-| Middleware functions (third-party physics, AI, scripting, video) | - | 0 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 0 | 4,500,085 | 0% | PowerPC instructions of the original |
+| Game functions rewritten in C++ | 26 | 45,963 | 0.06% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 25 | 6,757 | 0.4% | replaced as units, not decompiled |
+| Middleware functions (third-party physics, AI, scripting, video) | - | 7,635 | - | kept recompiled or relinked from the vendor's library, not rewritten |
+| Instructions of rewritten functions | 4,428 | 4,500,085 | 0.10% | PowerPC instructions of the original |
 
 ## System calls
 
-The 254 kernel and XAM functions the title imports, by the group a title switches to `any360::sys` at once. **any360**: on any360::sys in this title. **ready**: native in Any360, not switched on in this title yet. **runtime**: ReXGlue's runtime. **stub**: a stub in every runtime. **missing**: provided by nothing.
+The 254 kernel and XAM functions the title imports, by the group a title switches to `any360::sys` at once. **any360**: on any360::sys in this title. **opt-in**: bound to any360::sys behind a flag that is off by default: ReXGlue's runtime answers it. **ready**: native in Any360, its binding not in this title yet. **unbound**: native in Any360, bound by nothing yet: ReXGlue's runtime answers it. **runtime**: ReXGlue's runtime, not in Any360. **stub**: a stub in every runtime. **missing**: provided by nothing.
 
-| Group | any360 | ready | runtime | stub | missing | Total |
-|---|---|---|---|---|---|---|
-| stateless | 39 | 0 | 0 | 0 | 0 | 39 |
-| files | 22 | 0 | 0 | 0 | 0 | 22 |
-| objects | 24 | 0 | 0 | 0 | 0 | 24 |
-| threads | 33 | 0 | 0 | 0 | 0 | 33 |
-| memory | 19 | 0 | 0 | 0 | 0 | 19 |
-| xam | 86 | 0 | 0 | 0 | 0 | 86 |
-| input | 3 | 0 | 0 | 0 | 0 | 3 |
-| audio | 7 | 0 | 0 | 0 | 0 | 7 |
-| video | 21 | 0 | 0 | 0 | 0 | 21 |
+| Group | any360 | opt-in | ready | unbound | runtime | stub | missing | Total |
+|---|---|---|---|---|---|---|---|---|
+| stateless | 39 | 0 | 0 | 0 | 0 | 0 | 0 | 39 |
+| files | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 22 |
+| objects | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 24 |
+| threads | 33 | 0 | 0 | 0 | 0 | 0 | 0 | 33 |
+| memory | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+| xam | 83 | 0 | 0 | 0 | 0 | 3 | 0 | 86 |
+| input | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
+| audio | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| video | 10 | 0 | 0 | 11 | 0 | 0 | 0 | 21 |
 
 <details><summary>Every call</summary>
 
@@ -182,16 +182,16 @@ The 254 kernel and XAM functions the title imports, by the group a title switche
 | xam | xam | `NetDll_WSAStartup` | any360 |
 | xam | xam | `NetDll_XNetCleanup` | any360 |
 | xam | xam | `NetDll_XNetConnect` | any360 |
-| xam | xam | `NetDll_XNetGetConnectStatus` | any360 |
+| xam | xam | `NetDll_XNetGetConnectStatus` | stub |
 | xam | xam | `NetDll_XNetGetTitleXnAddr` | any360 |
 | xam | xam | `NetDll_XNetInAddrToXnAddr` | any360 |
 | xam | xam | `NetDll_XNetQosListen` | any360 |
 | xam | xam | `NetDll_XNetQosRelease` | any360 |
 | xam | xam | `NetDll_XNetRandom` | any360 |
-| xam | xam | `NetDll_XNetRegisterKey` | any360 |
+| xam | xam | `NetDll_XNetRegisterKey` | stub |
 | xam | xam | `NetDll_XNetStartup` | any360 |
 | xam | xam | `NetDll_XNetUnregisterInAddr` | any360 |
-| xam | xam | `NetDll_XNetUnregisterKey` | any360 |
+| xam | xam | `NetDll_XNetUnregisterKey` | stub |
 | xam | xam | `NetDll_XNetXnAddrToInAddr` | any360 |
 | xam | xam | `NetDll_XNetXnAddrToMachineId` | any360 |
 | xam | xam | `NetDll___WSAFDIsSet` | any360 |
@@ -270,26 +270,26 @@ The 254 kernel and XAM functions the title imports, by the group a title switche
 | audio | xboxkrnl | `XMACreateContext` | any360 |
 | audio | xboxkrnl | `XMAReleaseContext` | any360 |
 | video | xboxkrnl | `VdCallGraphicsNotificationRoutines` | any360 |
-| video | xboxkrnl | `VdEnableDisableClockGating` | any360 |
+| video | xboxkrnl | `VdEnableDisableClockGating` | unbound |
 | video | xboxkrnl | `VdEnableRingBufferRPtrWriteBack` | any360 |
-| video | xboxkrnl | `VdGetCurrentDisplayGamma` | any360 |
-| video | xboxkrnl | `VdGetCurrentDisplayInformation` | any360 |
+| video | xboxkrnl | `VdGetCurrentDisplayGamma` | unbound |
+| video | xboxkrnl | `VdGetCurrentDisplayInformation` | unbound |
 | video | xboxkrnl | `VdGetSystemCommandBuffer` | any360 |
 | video | xboxkrnl | `VdInitializeEngines` | any360 |
 | video | xboxkrnl | `VdInitializeRingBuffer` | any360 |
 | video | xboxkrnl | `VdInitializeScalerCommandBuffer` | any360 |
-| video | xboxkrnl | `VdIsHSIOTrainingSucceeded` | any360 |
-| video | xboxkrnl | `VdPersistDisplay` | any360 |
-| video | xboxkrnl | `VdQueryVideoFlags` | any360 |
-| video | xboxkrnl | `VdQueryVideoMode` | any360 |
-| video | xboxkrnl | `VdRetrainEDRAM` | any360 |
-| video | xboxkrnl | `VdRetrainEDRAMWorker` | any360 |
-| video | xboxkrnl | `VdSetDisplayMode` | any360 |
+| video | xboxkrnl | `VdIsHSIOTrainingSucceeded` | unbound |
+| video | xboxkrnl | `VdPersistDisplay` | unbound |
+| video | xboxkrnl | `VdQueryVideoFlags` | unbound |
+| video | xboxkrnl | `VdQueryVideoMode` | unbound |
+| video | xboxkrnl | `VdRetrainEDRAM` | unbound |
+| video | xboxkrnl | `VdRetrainEDRAMWorker` | unbound |
+| video | xboxkrnl | `VdSetDisplayMode` | unbound |
 | video | xboxkrnl | `VdSetGraphicsInterruptCallback` | any360 |
 | video | xboxkrnl | `VdSetSystemCommandBufferGpuIdentifierAddress` | any360 |
 | video | xboxkrnl | `VdShutdownEngines` | any360 |
 | video | xboxkrnl | `VdSwap` | any360 |
-| video | xam | `XGetVideoMode` | any360 |
+| video | xam | `XGetVideoMode` | unbound |
 
 </details>
 
@@ -307,7 +307,7 @@ What `any360::gfx` handles of the Xbox 360 GPU (the same for every title; a titl
 | shader ALU vector | 30 | 0 | 30 |
 | shader control flow | 16 | 0 | 16 |
 | shader fetch | 9 | 0 | 9 |
-| texture formats | 42 | 0 | 42 |
+| texture formats | 42 | 1 | 43 |
 | vertex formats | 15 | 0 | 15 |
 
 ## Game code
@@ -316,12 +316,107 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Module | Kind | Functions | Instructions | Native | Verified | Still recompiled | Native share |
 |---|---|---|---|---|---|---|---|
-| default.xex (the game) | game | 60,355 | 4,500,085 | 0 | 0 | 60,355 | 0% |
+| default.xex (the game) | game | 45,963 | 3,314,988 | 26 | 0 | 45,937 | 0.06% |
+| XDK D3DX and XGraphics (shader compiler) | library | 4,253 | 517,222 | 0 | 0 | 4,253 | 0% |
+| Havok Physics 5.1.0 | middleware | 4,885 | 309,946 | 1 | 0 | 4,884 | 0.02% |
+| Kynapse (AI) (version not established) | middleware | 1,807 | 117,853 | 0 | 0 | 1,807 | 0% |
+| Lua 5.1.2 | middleware | 808 | 54,395 | 0 | 0 | 808 | 0% |
+| libpng and zlib | library | 346 | 34,216 | 0 | 0 | 346 | 0% |
+| XDK audio (XAudio, XMA) | library | 478 | 33,716 | 5 | 0 | 473 | 1.0% |
+| C runtime (CRT) | library | 568 | 31,476 | 9 | 0 | 559 | 1.6% |
+| XDK D3D runtime | library | 408 | 24,280 | 9 | 0 | 399 | 2.2% |
+| XDK Xbox Live and voice (XOnline, XHV) | library | 387 | 22,831 | 0 | 0 | 387 | 0% |
+| Bink video | middleware | 104 | 15,089 | 0 | 0 | 104 | 0% |
+| XAPI (Win32 layer over the kernel and XAM) | library | 280 | 14,601 | 2 | 0 | 278 | 0.7% |
+| zlib 1.2.3 | library | 37 | 6,788 | 0 | 0 | 37 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaV_execute | middleware | 1 | 1,143 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaD_precall | middleware | 1 | 190 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaV_settable | middleware | 1 | 141 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaS_newlstr (patched: MurmurHash2 constant 0x5BD1E995) | middleware | 1 | 97 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaV_gettable | middleware | 1 | 88 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaD_poscall | middleware | 1 | 82 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaH_next | middleware | 1 | 82 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_setmetatable | middleware | 1 | 76 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lapi (luaC_checkGC then a new object; calls Lionhead 821E51D0) | middleware | 1 | 73 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaH_get | middleware | 1 | 60 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaC_step | middleware | 1 | 52 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lapi/lauxlib (userdata check through lua_getmetatable) | middleware | 1 | 47 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaD_call | middleware | 1 | 47 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaH_getnum | middleware | 1 | 45 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaO_rawequalObj | middleware | 1 | 43 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_getmetatable | middleware | 1 | 39 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_getfield | middleware | 1 | 36 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaH_set | middleware | 1 | 36 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaV_tonumber (called by lua_tonumber) | middleware | 1 | 32 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_rawequal | middleware | 1 | 28 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaT_gettmbyobj | middleware | 1 | 26 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_touserdata | middleware | 1 | 25 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaH_getstr | middleware | 1 | 25 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaM_realloc_ | middleware | 1 | 24 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_next | middleware | 1 | 24 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_tonumber | middleware | 1 | 22 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): luaT_gettm | middleware | 1 | 22 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_rawgeti | middleware | 1 | 22 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lapi (index2adr, LUA_TNONE test) | middleware | 1 | 22 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_type | middleware | 1 | 18 | 0 | 0 | 1 | 0% |
+| Lua 5.1.2 (hot copy patched by Lionhead): lua_pushvalue | middleware | 1 | 17 | 0 | 0 | 1 | 0% |
 
-<details><summary>The 0 rewritten functions</summary>
+<details><summary>The 52 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
+| `8217AB30` | default.xex (the game) | 9 | `CrtWcslen` | xdk_natives.cpp |
+| `82188388` | default.xex (the game) | 9 | `D3dState` | xdk_natives.cpp |
+| `821883B0` | default.xex (the game) | 9 | `D3dState` | xdk_natives.cpp |
+| `821884C0` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
+| `821BFFF0` | default.xex (the game) | 9 | `D3dState` | xdk_natives.cpp |
+| `821DC600` | default.xex (the game) | 32 | `D3dState` | xdk_natives.cpp |
+| `821FAA08` | default.xex (the game) | 38 | `D3dState` | xdk_natives.cpp |
+| `821FABA0` | default.xex (the game) | 35 | `D3dState` | xdk_natives.cpp |
+| `821FAFF8` | default.xex (the game) | 38 | `D3dState` | xdk_natives.cpp |
+| `821FE2F0` | default.xex (the game) | 6 | `CrtGetExp` | xdk_natives.cpp |
+| `82200D48` | default.xex (the game) | 8 | `CrtFinite` | xdk_natives.cpp |
+| `822050E0` | default.xex (the game) | 17 | `CrtIsnan` | xdk_natives.cpp |
+| `822225C8` | default.xex (the game) | 5 | `D3dState` | xdk_natives.cpp |
+| `8222C3E8` | default.xex (the game) | 15 | `CrtFloorNative` | xdk_natives.cpp |
+| `8226B018` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
+| `822955C0` | default.xex (the game) | 15 | `CrtCeilNative` | xdk_natives.cpp |
+| `8229A778` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
+| `822A5F40` | default.xex (the game) | 7 | `D3dState` | xdk_natives.cpp |
+| `822C08C0` | default.xex (the game) | 8 | `D3dState` | xdk_natives.cpp |
+| `822C0948` | default.xex (the game) | 5 | `D3dState` | xdk_natives.cpp |
+| `822CD828` | default.xex (the game) | 23 | `CrtStrncpy` | xdk_natives.cpp |
+| `82B8C1C8` | default.xex (the game) | 461 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_DXT1` | engine_natives.cpp |
+| `82B8D010` | default.xex (the game) | 976 | `ANY360_ENGINE_BIND_LIONHEAD_HUFFMAN_ALPHA` | engine_natives.cpp |
+| `82B908D0` | XDK D3D runtime | 33 | `D3dState` | xdk_natives.cpp |
+| `82B90B18` | XDK D3D runtime | 9 | `D3dState` | xdk_natives.cpp |
+| `82B90B90` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82B90BC0` | XDK D3D runtime | 9 | `D3dState` | xdk_natives.cpp |
+| `82B90BF8` | XDK D3D runtime | 9 | `D3dState` | xdk_natives.cpp |
+| `82B90C30` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82B90FC0` | XDK D3D runtime | 16 | `D3dState` | xdk_natives.cpp |
+| `82B91278` | XDK D3D runtime | 7 | `D3dState` | xdk_natives.cpp |
+| `82B93150` | XDK D3D runtime | 33 | `D3dBufferAppend` | xdk_natives.cpp |
+| `82C5F2D8` | default.xex (the game) | 22 | `ANY360_ENGINE_BIND_LIONHEAD_CLAMP` | engine_natives.cpp |
+| `82C60180` | default.xex (the game) | 126 | `ANY360_ENGINE_BIND_LIONHEAD_NOISE_SHAPE_BLOCK` | engine_natives.cpp |
+| `82C613D0` | default.xex (the game) | 138 | `ANY360_ENGINE_BIND_LIONHEAD_ENVELOPE` | engine_natives.cpp |
+| `82CA3980` | C runtime (CRT) | 15 | `CrtStrchr` | xdk_natives.cpp |
+| `82CA3B30` | C runtime (CRT) | 3 | `CrtParseNative` | xdk_natives.cpp |
+| `82CA5FF0` | C runtime (CRT) | 188 | `CrtParseNative` | xdk_natives.cpp |
+| `82CA62E0` | C runtime (CRT) | 8 | `CrtParseNative` | xdk_natives.cpp |
+| `82CA6300` | C runtime (CRT) | 27 | `CrtParseNative` | xdk_natives.cpp |
+| `82CA70C0` | C runtime (CRT) | 22 | `CrtStrrchr` | xdk_natives.cpp |
+| `82CA99C8` | C runtime (CRT) | 19 | `CrtStrncat` | xdk_natives.cpp |
+| `82CA9A18` | C runtime (CRT) | 17 | `CrtWcscmp` | xdk_natives.cpp |
+| `82CAAAC8` | C runtime (CRT) | 23 | `CrtWcsncpy` | xdk_natives.cpp |
+| `82CC1C20` | XAPI (Win32 layer over the kernel and XAM) | 6 | `XapiSetLastError` | xdk_natives.cpp |
+| `82CC1C70` | XAPI (Win32 layer over the kernel and XAM) | 8 | `XapiGetLastError` | xdk_natives.cpp |
+| `82CD42B8` | XDK audio (XAudio, XMA) | 69 | `ANY360_XDK_BIND_XAUDIO_XMA_SUBMIT` | xdk_natives.cpp |
+| `82CD6010` | XDK audio (XAudio, XMA) | 1497 | `ANY360_XDK_BIND_XAUDIO_I3DL2` | xdk_natives.cpp |
+| `82CD7788` | XDK audio (XAudio, XMA) | 79 | `ANY360_XDK_BIND_XAUDIO_I3DL2_PROCESS` | xdk_natives.cpp |
+| `82CD8E38` | XDK audio (XAudio, XMA) | 58 | `ANY360_XDK_BIND_XAUDIO_MIX_RAMP` | xdk_natives.cpp |
+| `82CD8F58` | XDK audio (XAudio, XMA) | 224 | `ANY360_XDK_BIND_XAUDIO_MIX` | xdk_natives.cpp |
+| `82D519A8` | Havok Physics 5.1.0 | 3 | `CrtParseNative` | xdk_natives.cpp |
 
 </details>
 

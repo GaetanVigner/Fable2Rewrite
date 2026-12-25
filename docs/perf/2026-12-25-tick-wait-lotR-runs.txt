@@ -1,0 +1,17 @@
+tick-ab-off1.log: play 170s FPS 4.9 10%low 4.2 1%low 2.9 min 1.9 CPU 76% frames 0 backoff 86.9s | ticks one 5182 more 56 (most 2) late avg 1.316 max 62.6 ms over1ms 687 >20ms 26; tick sleep 0 ms/s; places 3
+tick-ab-on2.log: play 180s FPS 4.1 10%low 3.9 1%low 3.3 min 2.3 CPU 39% frames 0 backoff 0.2s | ticks one 5157 more 82 (most 3) late avg 1.576 max 59.8 ms over1ms 394 >20ms 0; tick sleep 806 ms/s; places 3
+tick-ab-off3.log: play 180s FPS 4.5 10%low 4.2 1%low 3.6 min 2.7 CPU 71% frames 0 backoff 85.1s | ticks one 5273 more 47 (most 3) late avg 1.093 max 56.1 ms over1ms 694 >20ms 18; tick sleep 0 ms/s; places 3
+tick-ab-on4.log: play 180s FPS 4.0 10%low 3.8 1%low 3.2 min 2.3 CPU 42% frames 0 backoff 0.2s | ticks one 4947 more 76 (most 2) late avg 2.088 max 66.4 ms over1ms 267 >20ms 0; tick sleep 804 ms/s; places 3
+free RAM before off1: 12.1 GB
+stopped after 330 s
+END off1 places 3 waiting
+free RAM before on2: 11.3 GB
+stopped after 330 s
+END on2 places 3 waiting
+free RAM before off3: 11.2 GB
+stopped after 330 s
+END off3 places 3 waiting
+free RAM before on4: 11.6 GB
+stopped after 330 s
+END on4 places 3 waiting
+TICK-AB-END

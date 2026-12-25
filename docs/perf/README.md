@@ -302,3 +302,31 @@ old clock, loads normally on the fixed one). The clock is now held to the time b
 base: -0.117 s with the fix, -0.115 to -0.140 s with both switches off (the game's own clock), 0.95 to 4.9 s behind
 before. 2 + 2 on lot G (Any360 0.1.1404, 150 s, PC freezes present): the same FPS and lows, about 315 FPS on the loading
 screen and 30 FPS (10% low 28, 1% low 18-23) in the opening scene, before and after.
+
+## 2026-12-25: tick wait (`fable2_tick_wait`) 2+2 on the small machine row: stays off (closed)
+
+Build out/build-fix (c4888e0 on Any360 0.1.1413), the same exe both sides, lot R (2 processors, mask 0x5000, Radeon iGPU),
+x2 + MSAA 4x, `--vsync=false --any360_gpu_vblank_hz=1000 --fable2_wait_stats=true`, input set S, 330 s each, in the order
+off, on, off, on. Play window 150-330 s. Logs, parser and script: `2026-12-25-tick-wait-lotR-logs.tar.xz`,
+`2026-12-25-tick-wait-lotR-runs.txt`.
+
+| | off1 | on2 | off3 | on4 |
+|---|---|---|---|---|
+| free RAM at start | 12.1 GB | 11.3 GB | 11.2 GB | 11.6 GB |
+| FPS | 4.9 | 4.1 | 4.5 | 4.0 |
+| 10% low | 4.2 | 3.9 | 4.2 | 3.8 |
+| 1% low (PC freezes present) | 2.9 | 3.3 | 3.6 | 3.2 |
+| CPU, % of a core | 76 | 39 | 71 | 42 |
+| idle back-off slept | 87 s | 0.2 s | 85 s | 0.2 s |
+| a tick's start after its time, mean / most | 1.32 / 63 ms | 1.58 / 60 ms | 1.09 / 56 ms | 2.09 / 66 ms |
+| ticks over 1 ms late / over 20 ms | 687 / 26 | 394 / 0 | 694 / 18 | 267 / 0 |
+| two or more ticks between two waits | 56 | 82 | 47 | 76 |
+| iGPU | 96% | 97% | 97% | 97% |
+
+On: about -12% frame rate in both pairs, CPU halved (mostly the idle back-off's sleep it replaces), no tick over 20 ms
+late but a higher mean and more double ticks. Decision (fn-handler and the Ports handler, 2026-12-25): it stays off by
+default and the question is closed; do not measure it again without a new form of the wait.
+
+Indicative only: the iGPU was GPU-bound at about 4 FPS at x2 + MSAA 4x (the input clock's 50 ms cap means each launch
+covered less of the walk), and the window was minimised, so 0 frames were presented on every launch. No ram-guard line
+and no bad state (3 places of 82CA3430) in any launch.

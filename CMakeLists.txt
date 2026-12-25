@@ -58,6 +58,7 @@ set(FABLE2_SOURCES
     src/present_interval.cpp
     src/d3d_cases.cpp
     src/input_stats.cpp
+    src/glyph_discovery.cpp
 )
 
 if(WIN32)

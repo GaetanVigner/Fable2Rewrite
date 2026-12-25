@@ -572,14 +572,42 @@ extern "C" void sub_822943E8(PPCContext& __restrict ctx, uint8_t* base) {
   if (count) CountFrame(ring, LoadU32(base, ring + 64));
 }
 
+namespace fable2 {
+double GameClockOwn();
+double GameClockGiven();
+}
+
 namespace {
+
+double LoadF64(const uint8_t* base, uint32_t address) {
+  uint64_t bits;
+  std::memcpy(&bits, base + address, 8);
+  bits = __builtin_bswap64(bits);
+  double value;
+  std::memcpy(&value, &bits, 8);
+  return value;
+}
+
+// The times of the last update the render thread has read, per ring (sub_822E0508 keeps them at 8335F610 + 8 x its
+// r4, and reads updates until that time reaches the time it is asked to draw for); the title's time base origin and
+// rate (8349 6EC0 / 6EC8), which the game thread and the render thread subtract and divide by.
+std::string RenderTimesText(const uint8_t* base, double asked) {
+  char text[400];
+  std::snprintf(text, sizeof(text),
+                "asked %.3f s; the game's clock: its own %.3f s, given %.3f s; last update read per ring: %.3f, %.3f, "
+                "%.3f, %.3f s; time base origin %.0f, rate %.0f",
+                asked, fable2::GameClockOwn(), fable2::GameClockGiven(), LoadF64(base, 0x8335F610),
+                LoadF64(base, 0x8335F618), LoadF64(base, 0x8335F620), LoadF64(base, 0x8335F628),
+                LoadF64(base, 0x83496EC0), LoadF64(base, 0x83496EC8));
+  return text;
+}
 
 double g_last_render_time = 0.0, g_render_advance = 0.0, g_render_step_min = 1e9, g_render_step_max = 0.0;
 uint64_t g_render_frames = 0, g_render_back = 0, g_render_one_tick = 0;
 bool g_has_render_time = false;
 Clock::time_point g_render_since{};
 
-void CountRenderTime(double time) {
+void CountRenderTime(const uint8_t* base, double time) {
   const auto now = Clock::now();
   if (g_has_render_time) {
     const double step = time - g_last_render_time;
@@ -600,6 +628,7 @@ void CountRenderTime(double time) {
               "{} frames drawn for an earlier time than the frame before, {} one tick (33.33 ms) after it",
               g_render_advance / seconds, g_render_frames / seconds, g_render_step_min * 1e3, g_render_step_max * 1e3,
               g_render_back, g_render_one_tick);
+  REXLOG_INFO("Fable II: render times: {}", RenderTimesText(base, time));
   g_render_back = g_render_one_tick = 0;
   g_render_advance = 0.0;
   g_render_step_min = 1e9;
@@ -613,7 +642,7 @@ void CountRenderTime(double time) {
 // The draws of a frame (sub_8236C520 calls it once a frame drawn with f1, the time the frame is drawn for: the time
 // base's count over its frequency, less a delay).
 extern "C" void sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base) {
-  if (REXCVAR_GET(fable2_render_time_stats)) CountRenderTime(ctx.f1.f64);
+  if (REXCVAR_GET(fable2_render_time_stats)) CountRenderTime(base, ctx.f1.f64);
   __imp__sub_821C38C8(ctx, base);
 }
 

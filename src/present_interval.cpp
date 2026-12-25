@@ -119,16 +119,25 @@ namespace {
 std::atomic<uint64_t> g_game_clock_reads{0};
 }
 
+namespace {
+std::atomic<double> g_game_own{0.0}, g_game_given{0.0};
+}
+
 namespace fable2 {
 uint64_t GameClockReads() {
   return g_game_clock_reads.load(std::memory_order_relaxed);
 }
+// The game's own frame time at its last read (sub_82B69FA0), and what it was given (the host clock's, or its own).
+double GameClockOwn() { return g_game_own.load(std::memory_order_relaxed); }
+double GameClockGiven() { return g_game_given.load(std::memory_order_relaxed); }
 }  // namespace fable2
 
 extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
   g_game_clock_reads.fetch_add(1, std::memory_order_relaxed);
   if (!REXCVAR_GET(fable2_host_clock)) {
     __imp__sub_82B69FA0(ctx, base);
+    g_game_own.store(ctx.f1.f64, std::memory_order_relaxed);
+    g_game_given.store(ctx.f1.f64, std::memory_order_relaxed);
     return;
   }
   __imp__sub_82B69FA0(ctx, base);
@@ -137,6 +146,8 @@ extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
   std::lock_guard<std::mutex> lock(g_clock.mutex);
   double value = g_clock.game_at_anchor + std::chrono::duration<double>(now - g_clock.host_at_anchor).count();
   if (!g_clock.anchored || game < value - 1.0) {
+    if (!g_clock.anchored)
+      REXLOG_INFO("Fable II: host clock: anchored at the game's first read, its clock at {:.3f} s", game);
     if (g_clock.anchored)
       REXLOG_INFO("Fable II: host clock: the game's clock is at {:.3f} s, the host's at {:.3f} s, anchored again", game,
                   value);
@@ -149,4 +160,6 @@ extern "C" void sub_82B69FA0(PPCContext& __restrict ctx, uint8_t* base) {
   if (value < g_clock.last) value = g_clock.last;
   g_clock.last = value;
   ctx.f1.f64 = value;
+  g_game_own.store(game, std::memory_order_relaxed);
+  g_game_given.store(value, std::memory_order_relaxed);
 }

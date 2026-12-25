@@ -21,8 +21,9 @@
 // and so is each tick's lateness: the return of the last wait before it, after the time it was due.
 // It also logs how the loop's time (f31) moves between two waits against the host's time, how often the game's
 // clock (sub_82B69FA0) is read between them, and why a wait did not sleep (tick due, too little left, over 1 s).
-// And the other yields (sub_82CBD098 from other places, sub_82CC2028 SleepEx with 0 ms), a second for each return
-// address and the one above it.
+// And the other yields (sub_82CBD098 from other places, sub_82CC2028 SleepEx with 0 ms) for each return address and
+// the one above it: calls and time a second, the longest wait (calls from one place less than 1 ms apart); a wait past
+// 50 ms logs its thread and the D3D device's owner words at 83360188 / 8336018C (sub_82B69098 waits for -1 there).
 //
 // The render thread (sub_822E0508) takes, once a frame drawn, the newest frame the game loop published into a ring
 // (sub_822943E8 at 0x822E065C: the ring's +64, the slot before its write position +24). --fable2_frame_stats logs,
@@ -42,6 +43,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -195,21 +197,28 @@ LoopClock g_loop_clock;
 
 struct YieldSite {
   std::atomic<uint64_t> lr{0};
-  std::atomic<uint64_t> calls{0};
+  std::atomic<uint64_t> calls{0}, ns{0}, longest_ns{0};
 };
 YieldSite g_yield_sites[24];
 std::atomic<uint64_t> g_yield_other{0};
+std::atomic<uint32_t> g_long_waits_logged{0};
 
-void CountOtherYield(uint64_t lr) {
-  for (YieldSite& site : g_yield_sites) {
+struct YieldRun {
+  int site = -2;
+  Clock::time_point start{}, last{};
+  uint32_t owner = 0, owner_next = 0;
+  bool logged = false;
+};
+thread_local YieldRun t_yield_run;
+
+int YieldSiteOf(uint64_t key) {
+  for (int i = 0; i < int(std::size(g_yield_sites)); ++i) {
+    YieldSite& site = g_yield_sites[i];
     uint64_t seen = site.lr.load(std::memory_order_relaxed);
-    if (seen == 0 && site.lr.compare_exchange_strong(seen, lr)) seen = lr;
-    if (seen == lr) {
-      site.calls.fetch_add(1, std::memory_order_relaxed);
-      return;
-    }
+    if (seen == 0 && site.lr.compare_exchange_strong(seen, key)) seen = key;
+    if (seen == key) return i;
   }
-  g_yield_other.fetch_add(1, std::memory_order_relaxed);
+  return -1;
 }
 
 uint64_t YieldKey(const PPCContext& ctx, const uint8_t* base, bool sleep) {
@@ -218,21 +227,67 @@ uint64_t YieldKey(const PPCContext& ctx, const uint8_t* base, bool sleep) {
   return (sleep ? 1ull << 63 : 0) | (uint64_t(uint32_t(ctx.lr)) << 32) | above;
 }
 
+constexpr uint32_t kDeviceOwner = 0x83360188, kDeviceOwnerNext = 0x8336018C;
+
+uint32_t GuestThreadId(const PPCContext& ctx, const uint8_t* base) {
+  return LoadU32(base, LoadU32(base, ctx.r13.u32 + 256) + 332);
+}
+
+void OtherYield(PPCContext& ctx, uint8_t* base, bool sleep, void (*call)(PPCContext&, uint8_t*)) {
+  const uint64_t key = YieldKey(ctx, base, sleep);
+  const int site = YieldSiteOf(key);
+  YieldRun& run = t_yield_run;
+  const auto start = Clock::now();
+  if (run.site != site || start - run.last > std::chrono::milliseconds(1)) {
+    run.site = site;
+    run.start = start;
+    run.owner = LoadU32(base, kDeviceOwner);
+    run.owner_next = LoadU32(base, kDeviceOwnerNext);
+    run.logged = false;
+  }
+  const uint32_t thread = GuestThreadId(ctx, base);
+  call(ctx, base);
+  const auto end = Clock::now();
+  run.last = end;
+  if (site < 0) {
+    g_yield_other.fetch_add(1, std::memory_order_relaxed);
+    return;
+  }
+  YieldSite& s = g_yield_sites[site];
+  s.calls.fetch_add(1, std::memory_order_relaxed);
+  s.ns.fetch_add(uint64_t(std::chrono::nanoseconds(end - start).count()), std::memory_order_relaxed);
+  const uint64_t length = uint64_t(std::chrono::nanoseconds(end - run.start).count());
+  uint64_t longest = s.longest_ns.load(std::memory_order_relaxed);
+  while (length > longest && !s.longest_ns.compare_exchange_weak(longest, length)) {
+  }
+  if (!run.logged && end - run.start > std::chrono::milliseconds(50) &&
+      g_long_waits_logged.fetch_add(1, std::memory_order_relaxed) < 60) {
+    run.logged = true;
+    REXLOG_INFO("Fable II: a yield wait of thread {:08X} at {} {:08X} (above {:08X}) past 50 ms; at its start "
+                "83360188 = {:08X}, 8336018C = {:08X}; now {:08X}, {:08X}",
+                thread, sleep ? "SleepEx(0)" : "82CBD098", uint32_t(key >> 32) & 0x7FFFFFFFu, uint32_t(key),
+                run.owner, run.owner_next, LoadU32(base, kDeviceOwner), LoadU32(base, kDeviceOwnerNext));
+  }
+}
+
 std::string YieldSitesText(double seconds) {
   std::string text;
-  char item[96];
+  char item[160];
   for (YieldSite& site : g_yield_sites) {
     const uint64_t lr = site.lr.load(std::memory_order_relaxed);
     const uint64_t calls = site.calls.exchange(0, std::memory_order_relaxed);
+    const uint64_t ns = site.ns.exchange(0, std::memory_order_relaxed);
+    const uint64_t longest = site.longest_ns.exchange(0, std::memory_order_relaxed);
     if (lr == 0 || calls == 0) continue;
-    std::snprintf(item, sizeof(item), "%s%s %08X (%08X) %.0f", text.empty() ? "" : ", ",
-                  (lr >> 63) ? "SleepEx(0)" : "82CBD098", uint32_t(lr >> 32) & 0x7FFFFFFFu, uint32_t(lr),
-                  double(calls) / seconds);
+    std::snprintf(item, sizeof(item), "%s%s %08X (%08X) %.0f a second, %.1f ms a second in them, longest wait %.1f ms",
+                  text.empty() ? "" : "; ", (lr >> 63) ? "SleepEx(0)" : "82CBD098",
+                  uint32_t(lr >> 32) & 0x7FFFFFFFu, uint32_t(lr), double(calls) / seconds, ns / 1e6 / seconds,
+                  longest / 1e6);
     text += item;
   }
   const uint64_t other = g_yield_other.exchange(0, std::memory_order_relaxed);
   if (other) {
-    std::snprintf(item, sizeof(item), "%sothers %.0f", text.empty() ? "" : ", ", double(other) / seconds);
+    std::snprintf(item, sizeof(item), "%sothers %.0f a second", text.empty() ? "" : "; ", double(other) / seconds);
     text += item;
   }
   return text.empty() ? std::string("none") : text;
@@ -391,8 +446,11 @@ bool SleepToTick(const PPCContext& ctx) {
 
 extern "C" void sub_82CBD098(PPCContext& __restrict ctx, uint8_t* base) {
   if (ctx.lr != 0x8227720C) {
-    if (REXCVAR_GET(fable2_wait_stats)) CountOtherYield(YieldKey(ctx, base, false));
-    __imp__sub_82CBD098(ctx, base);
+    if (REXCVAR_GET(fable2_wait_stats)) {
+      OtherYield(ctx, base, false, __imp__sub_82CBD098);
+    } else {
+      __imp__sub_82CBD098(ctx, base);
+    }
     return;
   }
   const bool count = REXCVAR_GET(fable2_tick_wait) || REXCVAR_GET(fable2_wait_stats);
@@ -501,6 +559,9 @@ extern "C" void sub_821C38C8(PPCContext& __restrict ctx, uint8_t* base) {
 }
 
 extern "C" void sub_82CC2028(PPCContext& __restrict ctx, uint8_t* base) {
-  if (ctx.r3.u32 == 0 && REXCVAR_GET(fable2_wait_stats)) CountOtherYield(YieldKey(ctx, base, true));
-  __imp__sub_82CC2028(ctx, base);
+  if (ctx.r3.u32 == 0 && REXCVAR_GET(fable2_wait_stats)) {
+    OtherYield(ctx, base, true, __imp__sub_82CC2028);
+  } else {
+    __imp__sub_82CC2028(ctx, base);
+  }
 }

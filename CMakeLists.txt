@@ -53,6 +53,7 @@ set(FABLE2_SOURCES
     src/engine_natives.cpp
     src/hdr_histogram.cpp
     src/id_search.cpp
+    src/glyph_prompts.cpp
     src/frame_waits.cpp
     src/thread_snapshot.cpp
     src/present_interval.cpp

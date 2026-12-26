@@ -5,6 +5,9 @@
 // switch on, each hash of a path under art\gui\controller is logged with its id, and every D3D texture the game creates
 // (sub_82B923B8, D3DDevice_CreateTexture) is logged with its size, format, fetch constant base and the two return
 // addresses above it, so the textures holding the prompts and the code that makes them can be read from one launch.
+// Every texture header given its memory (sub_8225FDB0, the XGraphics base offset: r3 the texture, r4 the base, r5
+// the mip base) is logged too, with its size and three return addresses: the streamed textures, which CreateTexture
+// never sees.
 // A thread also looks, every 15 s, for the ids of the controller textures in guest memory and logs the 128 bytes
 // around each place one is found (the texture objects that hold them).
 #include <rex/cvar.h>
@@ -32,6 +35,7 @@ REXCVAR_DEFINE_BOOL(fable2_glyph_discovery, false, "Fable II",
 
 extern "C" void __imp__sub_822CA580(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82B923B8(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_8225FDB0(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -159,4 +163,25 @@ extern "C" void sub_82B923B8(PPCContext& __restrict ctx, uint8_t* base) {
                 "{:08X} {:08X}",
                 width, height, levels, usage, format, texture, fetch_base, lr, lr2);
   }
+}
+
+extern "C" void sub_8225FDB0(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(fable2_glyph_discovery)) {
+    __imp__sub_8225FDB0(ctx, base);
+    return;
+  }
+  const uint32_t texture = ctx.r3.u32, offset = ctx.r4.u32;
+  const uint32_t lr = uint32_t(ctx.lr);
+  const uint32_t frame = U32(base, ctx.r1.u32);
+  const uint32_t lr2 = frame ? U32(base, frame - 8) : 0;
+  const uint32_t frame2 = frame ? U32(base, frame) : 0;
+  const uint32_t lr3 = frame2 ? U32(base, frame2 - 8) : 0;
+  __imp__sub_8225FDB0(ctx, base);
+  static std::atomic<uint32_t> logged{0};
+  if (logged.fetch_add(1, std::memory_order_relaxed) >= 20000) return;
+  const uint32_t word0 = U32(base, texture + 28), word1 = U32(base, texture + 32), word2 = U32(base, texture + 36);
+  REXLOG_INFO("Fable II glyphs: header {:08X} {}x{} format {} given {:08X}, base {:08X} from {:08X} {:08X} {:08X}",
+              texture, (word2 & 0x1FFF) + 1, ((word2 >> 13) & 0x1FFF) + 1, word1 & 0x3F, offset, word1 & 0xFFFFF000u, lr,
+              lr2, lr3);
+  (void)word0;
 }

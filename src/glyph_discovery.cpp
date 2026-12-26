@@ -12,6 +12,8 @@
 // r3 the id, r4 where the handle goes) for a controller id logs the handle and its first words.
 // The cache's get (vtable +16, sub_82C65D80: r3 the handle out, r4 the cache, r5 the path) and its load on a miss
 // (sub_82B40BD0, same arguments) log the handle for a controller path: id from the path string (+28 after the hash).
+// The cache's get by entry (vtable +0x70, sub_82C66CC8, same arguments and r6 a flag: finds the path's id in the
+// list at +64, then sub_82C66570 makes the handle) is logged the same way: the GUI reaches its icons through it.
 // A thread also looks, every 15 s, for the ids of the controller textures in guest memory and logs the 128 bytes
 // around each place one is found (the texture objects that hold them).
 #include <rex/cvar.h>
@@ -43,6 +45,7 @@ extern "C" void __imp__sub_8225FDB0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82C64708(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82C65D80(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82B40BD0(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82C66CC8(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -270,4 +273,18 @@ extern "C" void sub_82B40BD0(PPCContext& __restrict ctx, uint8_t* base) {
   const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_82B40BD0(ctx, base);
   LogHandle(base, "cache load", path, out, lr);
+}
+
+extern "C" void sub_82C66CC8(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(fable2_glyph_discovery)) {
+    __imp__sub_82C66CC8(ctx, base);
+    return;
+  }
+  const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
+  __imp__sub_82C66CC8(ctx, base);
+  static std::atomic<uint32_t> logged{0};
+  if (logged.load(std::memory_order_relaxed) < 400) {
+    LogHandle(base, "cache entry", path, out, lr);
+    logged.fetch_add(1, std::memory_order_relaxed);
+  }
 }

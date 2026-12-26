@@ -8,6 +8,8 @@
 // Every texture header given its memory (sub_8225FDB0, the XGraphics base offset: r3 the texture, r4 the base, r5
 // the mip base) is logged too, with its size and three return addresses: the streamed textures, which CreateTexture
 // never sees.
+// The resource cache (the object at *(0x833357D8)) is logged once with its vtable, and each get by id (sub_82C64708,
+// r3 the id, r4 where the handle goes) for a controller id logs the handle and its first words.
 // A thread also looks, every 15 s, for the ids of the controller textures in guest memory and logs the 128 bytes
 // around each place one is found (the texture objects that hold them).
 #include <rex/cvar.h>
@@ -36,6 +38,7 @@ REXCVAR_DEFINE_BOOL(fable2_glyph_discovery, false, "Fable II",
 extern "C" void __imp__sub_822CA580(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82B923B8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8225FDB0(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82C64708(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -82,7 +85,33 @@ constexpr const char* kPaths[] = {
     "art\\gui\\controller\\24x24\\right",
 };
 
+bool IsControllerId(uint32_t v) {
+  for (const char* p : kPaths) {
+    if (v == PathId((std::string(p) + ".tex").c_str())) return true;
+  }
+  return false;
+}
+
+std::string Words(const uint8_t* base, uint32_t at, int count) {
+  std::string out;
+  for (int i = 0; i < count; ++i) {
+    char buf[12];
+    std::snprintf(buf, sizeof(buf), "%08X ", U32(base, at + 4u * uint32_t(i)));
+    out += buf;
+  }
+  return out;
+}
+
+void LogCache(const uint8_t* base) {
+  const uint32_t cache = U32(base, 0x833357D8u);
+  if (!cache) return;
+  const uint32_t vtable = U32(base, cache);
+  REXLOG_INFO("Fable II glyphs: cache {:08X} vtable {:08X}: {}; object: {}", cache, vtable, Words(base, vtable, 24),
+              Words(base, cache, 32));
+}
+
 void Scan(const uint8_t* base) {
+  LogCache(base);
   std::vector<std::pair<uint32_t, std::string>> ids;
   for (const char* p : kPaths) {
     ids.push_back({PathId(p), p});
@@ -184,4 +213,19 @@ extern "C" void sub_8225FDB0(PPCContext& __restrict ctx, uint8_t* base) {
               texture, (word2 & 0x1FFF) + 1, ((word2 >> 13) & 0x1FFF) + 1, word1 & 0x3F, offset, word1 & 0xFFFFF000u, lr,
               lr2, lr3);
   (void)word0;
+}
+
+extern "C" void sub_82C64708(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(fable2_glyph_discovery)) {
+    __imp__sub_82C64708(ctx, base);
+    return;
+  }
+  const uint32_t id = ctx.r3.u32, out = ctx.r4.u32;
+  const uint32_t lr = uint32_t(ctx.lr);
+  __imp__sub_82C64708(ctx, base);
+  if (!IsControllerId(id) || !out) return;
+  const uint32_t handle = U32(base, out);
+  const uint32_t vtable = handle ? U32(base, handle) : 0;
+  REXLOG_INFO("Fable II glyphs: get {:08X} from {:08X} gives {:08X} (vtable {:08X}): {}", id, lr, handle, vtable,
+              handle ? Words(base, handle, 48) : std::string());
 }

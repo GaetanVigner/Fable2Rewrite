@@ -238,16 +238,17 @@ extern "C" void sub_82C64708(PPCContext& __restrict ctx, uint8_t* base) {
 }
 
 namespace {
-void LogHandle(const uint8_t* base, const char* what, uint32_t path, uint32_t out, uint32_t lr) {
-  if (!path || !out) return;
+bool LogHandle(const uint8_t* base, const char* what, uint32_t path, uint32_t out, uint32_t lr) {
+  if (!path || !out) return false;
   const uint32_t text = U32(base, path + 24) >= 8 ? U32(base, path + 4) : path + 4;
   const std::string name = text ? WidePath(base, text) : std::string();
-  if (!HasController(name)) return;
+  if (!HasController(name)) return false;
   const uint32_t handle = U32(base, out);
   const uint32_t vtable = handle ? U32(base, handle) : 0;
   REXLOG_INFO("Fable II glyphs: {} {} id {:08X} from {:08X} gives {:08X} (vtable {:08X}): {}", what, name,
               U32(base, path + 28), lr, handle, vtable,
               handle ? Words(base, handle, 48) : std::string());
+  return true;
 }
 }  // namespace
 
@@ -259,8 +260,7 @@ extern "C" void sub_82C65D80(PPCContext& __restrict ctx, uint8_t* base) {
   const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_82C65D80(ctx, base);
   static std::atomic<uint32_t> logged{0};
-  if (logged.load(std::memory_order_relaxed) < 400) {
-    LogHandle(base, "cache get", path, out, lr);
+  if (logged.load(std::memory_order_relaxed) < 400 && LogHandle(base, "cache get", path, out, lr)) {
     logged.fetch_add(1, std::memory_order_relaxed);
   }
 }
@@ -283,8 +283,7 @@ extern "C" void sub_82C66CC8(PPCContext& __restrict ctx, uint8_t* base) {
   const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_82C66CC8(ctx, base);
   static std::atomic<uint32_t> logged{0};
-  if (logged.load(std::memory_order_relaxed) < 400) {
-    LogHandle(base, "cache entry", path, out, lr);
+  if (logged.load(std::memory_order_relaxed) < 400 && LogHandle(base, "cache entry", path, out, lr)) {
     logged.fetch_add(1, std::memory_order_relaxed);
   }
 }

@@ -5,15 +5,27 @@
 // switch on, each hash of a path under art\gui\controller is logged with its id, and every D3D texture the game creates
 // (sub_82B923B8, D3DDevice_CreateTexture) is logged with its size, format, fetch constant base and the two return
 // addresses above it, so the textures holding the prompts and the code that makes them can be read from one launch.
+// A thread also looks, every 15 s, for the ids of the controller textures in guest memory and logs the 128 bytes
+// around each place one is found (the texture objects that hold them).
 #include <rex/cvar.h>
 #include <rex/logging.h>
 
 #include <atomic>
+#include <chrono>
+#include <thread>
+#include <utility>
+#include <vector>
+#include <algorithm>
 #include <bit>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
 #include "any360/host/rexglue.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 REXCVAR_DEFINE_BOOL(fable2_glyph_discovery, false, "Fable II",
                     "Log the controller texture paths' ids and the D3D textures the game creates");
@@ -49,6 +61,71 @@ bool HasController(const std::string& path) {
 
 std::atomic<uint32_t> g_textures{0};
 
+constexpr uint32_t PathId(const char* path) {
+  uint32_t h = 0x811C9DC5u;
+  for (; *path; ++path) h = (h * 0x01000193u) ^ uint8_t(*path);
+  return h;
+}
+static_assert(PathId("art\\gui\\controller\\icon_button_a.tex") == 0x448CC960u);
+
+constexpr const char* kPaths[] = {
+    "art\\gui\\controller\\icon_button_a", "art\\gui\\controller\\icon_button_b",
+    "art\\gui\\controller\\icon_button_x", "art\\gui\\controller\\icon_button_y",
+    "art\\gui\\controller\\24x24\\start", "art\\gui\\controller\\24x24\\back",
+    "art\\gui\\controller\\24x24\\dpad", "art\\gui\\controller\\24x24\\leftbutton",
+    "art\\gui\\controller\\24x24\\rightbutton", "art\\gui\\controller\\24x24\\lefttrigger",
+    "art\\gui\\controller\\24x24\\righttrigger", "art\\gui\\controller\\24x24\\left",
+    "art\\gui\\controller\\24x24\\right",
+};
+
+void Scan(const uint8_t* base) {
+  std::vector<std::pair<uint32_t, std::string>> ids;
+  for (const char* p : kPaths) {
+    ids.push_back({PathId(p), p});
+    ids.push_back({PathId((std::string(p) + ".tex").c_str()), std::string(p) + ".tex"});
+  }
+  uint32_t logged = 0;
+#ifdef _WIN32
+  for (uint64_t a = 0x40000000ull; a < 0x100000000ull && logged < 200;) {
+    MEMORY_BASIC_INFORMATION info;
+    if (!VirtualQuery(base + a, &info, sizeof(info))) break;
+    const uint64_t begin = uint64_t(reinterpret_cast<const uint8_t*>(info.BaseAddress) - base);
+    const uint64_t end = std::min<uint64_t>(begin + info.RegionSize, 0x100000000ull);
+    if (info.State == MEM_COMMIT && !(info.Protect & (PAGE_NOACCESS | PAGE_GUARD)) && info.Protect) {
+      for (uint64_t at = std::max<uint64_t>(begin, 0x40000000ull); at + 4 <= end && logged < 200; at += 4) {
+        const uint32_t v = U32(base, uint32_t(at));
+        for (const auto& [id, path] : ids) {
+          if (v != id) continue;
+          std::string words;
+          const uint64_t from = std::max<uint64_t>(at >= 64 ? at - 64 : 0, begin);
+          for (uint64_t w = from; w < std::min<uint64_t>(at + 64, end); w += 4) {
+            char buf[12];
+            std::snprintf(buf, sizeof(buf), "%08X ", U32(base, uint32_t(w)));
+            words += buf;
+          }
+          REXLOG_INFO("Fable II glyphs: id {:08X} ({}) at {:08X}; words from {:08X}: {}", id, path, uint32_t(at),
+                      uint32_t(from), words);
+          ++logged;
+        }
+      }
+    }
+    a = end > a ? end : a + 0x1000;
+  }
+#endif
+  REXLOG_INFO("Fable II glyphs: memory scan done, {} places", logged);
+}
+
+void StartScanner(const uint8_t* base) {
+  static std::atomic<bool> started{false};
+  if (started.exchange(true)) return;
+  std::thread([base] {
+    for (int i = 0; i < 20; ++i) {
+      std::this_thread::sleep_for(std::chrono::seconds(15));
+      Scan(base);
+    }
+  }).detach();
+}
+
 }  // namespace
 
 extern "C" void sub_822CA580(PPCContext& __restrict ctx, uint8_t* base) {
@@ -56,6 +133,7 @@ extern "C" void sub_822CA580(PPCContext& __restrict ctx, uint8_t* base) {
     __imp__sub_822CA580(ctx, base);
     return;
   }
+  StartScanner(base);
   const std::string path = WidePath(base, ctx.r3.u32);
   __imp__sub_822CA580(ctx, base);
   if (HasController(path)) {

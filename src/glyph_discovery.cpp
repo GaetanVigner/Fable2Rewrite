@@ -10,6 +10,8 @@
 // never sees.
 // The resource cache (the object at *(0x833357D8)) is logged once with its vtable, and each get by id (sub_82C64708,
 // r3 the id, r4 where the handle goes) for a controller id logs the handle and its first words.
+// The cache's get (vtable +16, sub_82C65D80: r3 the handle out, r4 the cache, r5 the path) and its load on a miss
+// (sub_82B40BD0, same arguments) log the handle for a controller path: id from the path string (+28 after the hash).
 // A thread also looks, every 15 s, for the ids of the controller textures in guest memory and logs the 128 bytes
 // around each place one is found (the texture objects that hold them).
 #include <rex/cvar.h>
@@ -39,6 +41,8 @@ extern "C" void __imp__sub_822CA580(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82B923B8(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_8225FDB0(PPCContext& __restrict ctx, uint8_t* base);
 extern "C" void __imp__sub_82C64708(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82C65D80(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void __imp__sub_82B40BD0(PPCContext& __restrict ctx, uint8_t* base);
 
 namespace {
 
@@ -228,4 +232,42 @@ extern "C" void sub_82C64708(PPCContext& __restrict ctx, uint8_t* base) {
   const uint32_t vtable = handle ? U32(base, handle) : 0;
   REXLOG_INFO("Fable II glyphs: get {:08X} from {:08X} gives {:08X} (vtable {:08X}): {}", id, lr, handle, vtable,
               handle ? Words(base, handle, 48) : std::string());
+}
+
+namespace {
+void LogHandle(const uint8_t* base, const char* what, uint32_t path, uint32_t out, uint32_t lr) {
+  if (!path || !out) return;
+  const uint32_t text = U32(base, path + 24) >= 8 ? U32(base, path + 4) : path + 4;
+  const std::string name = text ? WidePath(base, text) : std::string();
+  if (!HasController(name)) return;
+  const uint32_t handle = U32(base, out);
+  const uint32_t vtable = handle ? U32(base, handle) : 0;
+  REXLOG_INFO("Fable II glyphs: {} {} id {:08X} from {:08X} gives {:08X} (vtable {:08X}): {}", what, name,
+              U32(base, path + 28), lr, handle, vtable,
+              handle ? Words(base, handle, 48) : std::string());
+}
+}  // namespace
+
+extern "C" void sub_82C65D80(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(fable2_glyph_discovery)) {
+    __imp__sub_82C65D80(ctx, base);
+    return;
+  }
+  const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
+  __imp__sub_82C65D80(ctx, base);
+  static std::atomic<uint32_t> logged{0};
+  if (logged.load(std::memory_order_relaxed) < 400) {
+    LogHandle(base, "cache get", path, out, lr);
+    logged.fetch_add(1, std::memory_order_relaxed);
+  }
+}
+
+extern "C" void sub_82B40BD0(PPCContext& __restrict ctx, uint8_t* base) {
+  if (!REXCVAR_GET(fable2_glyph_discovery)) {
+    __imp__sub_82B40BD0(ctx, base);
+    return;
+  }
+  const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
+  __imp__sub_82B40BD0(ctx, base);
+  LogHandle(base, "cache load", path, out, lr);
 }

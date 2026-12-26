@@ -74,6 +74,7 @@ bool HasController(const std::string& path) {
 }
 
 std::atomic<uint32_t> g_textures{0};
+std::atomic<uint64_t> g_gets{0}, g_loads{0}, g_entries{0};
 
 constexpr uint32_t PathId(const char* path) {
   uint32_t h = 0x811C9DC5u;
@@ -119,6 +120,8 @@ void LogCache(const uint8_t* base) {
 
 void Scan(const uint8_t* base) {
   LogCache(base);
+  REXLOG_INFO("Fable II glyphs: cache calls so far: get {}, load {}, entry {}", g_gets.load(), g_loads.load(),
+              g_entries.load());
   std::vector<std::pair<uint32_t, std::string>> ids;
   for (const char* p : kPaths) {
     ids.push_back({PathId(p), p});
@@ -175,9 +178,17 @@ extern "C" void sub_822CA580(PPCContext& __restrict ctx, uint8_t* base) {
   }
   StartScanner(base);
   const std::string path = WidePath(base, ctx.r3.u32);
+  const uint32_t lr = uint32_t(ctx.lr);
+  const uint32_t frame = U32(base, ctx.r1.u32);
+  const uint32_t lr2 = frame ? U32(base, frame - 8) : 0;
+  const uint32_t frame2 = frame ? U32(base, frame) : 0;
+  const uint32_t lr3 = frame2 ? U32(base, frame2 - 8) : 0;
+  const uint32_t frame3 = frame2 ? U32(base, frame2) : 0;
+  const uint32_t lr4 = frame3 ? U32(base, frame3 - 8) : 0;
   __imp__sub_822CA580(ctx, base);
   if (HasController(path)) {
-    REXLOG_INFO("Fable II glyphs: path {} id {:08X}", path, ctx.r3.u32);
+    REXLOG_INFO("Fable II glyphs: path {} id {:08X} from {:08X} {:08X} {:08X} {:08X}", path, ctx.r3.u32, lr, lr2, lr3,
+                lr4);
   }
 }
 
@@ -257,6 +268,7 @@ extern "C" void sub_82C65D80(PPCContext& __restrict ctx, uint8_t* base) {
     __imp__sub_82C65D80(ctx, base);
     return;
   }
+  g_gets.fetch_add(1, std::memory_order_relaxed);
   const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_82C65D80(ctx, base);
   static std::atomic<uint32_t> logged{0};
@@ -270,6 +282,7 @@ extern "C" void sub_82B40BD0(PPCContext& __restrict ctx, uint8_t* base) {
     __imp__sub_82B40BD0(ctx, base);
     return;
   }
+  g_loads.fetch_add(1, std::memory_order_relaxed);
   const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_82B40BD0(ctx, base);
   LogHandle(base, "cache load", path, out, lr);
@@ -280,6 +293,7 @@ extern "C" void sub_82C66CC8(PPCContext& __restrict ctx, uint8_t* base) {
     __imp__sub_82C66CC8(ctx, base);
     return;
   }
+  g_entries.fetch_add(1, std::memory_order_relaxed);
   const uint32_t out = ctx.r3.u32, path = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_82C66CC8(ctx, base);
   static std::atomic<uint32_t> logged{0};
